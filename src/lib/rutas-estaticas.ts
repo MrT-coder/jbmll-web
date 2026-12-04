@@ -1,5 +1,6 @@
 import {
   getProyectos,
+  saludPrimero,
   getPublicaciones,
   getStackConPagina,
   getTechsConPagina,
@@ -15,7 +16,9 @@ import { slugTech } from './render';
 // src/vistas: así las dos versiones no pueden diverger en qué páginas existen.
 
 export async function rutasDeProyecto(lang: Idioma) {
-  const [proyectos, conPagina] = await Promise.all([getProyectos(lang), getTechsConPagina(lang)]);
+  const [todos, conPagina] = await Promise.all([getProyectos(lang), getTechsConPagina(lang)]);
+  // Mismo orden que la lista: j/k recorren los proyectos tal como se ven ahí.
+  const proyectos = saludPrimero(todos);
   return proyectos.map((p) => ({
     params: { slug: p.id },
     props: { lang, proyecto: p, conPagina, ...vecinos(proyectos, p.id) },

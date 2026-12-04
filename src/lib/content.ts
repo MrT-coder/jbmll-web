@@ -58,6 +58,19 @@ export async function getProyectos(lang: Idioma = 'es'): Promise<Proyecto[]> {
   return todo.sort((a, b) => porFecha(a.data.fecha, b.data.fecha));
 }
 
+/**
+ * El orden en que se muestran los proyectos: los de salud primero y, dentro
+ * de cada grupo, el de getProyectos() (más reciente primero). No se aplica en
+ * getProyectos() porque el CV y «sobre mí» siguen un orden puramente
+ * cronológico; esto es solo para la lista y para la navegación j/k entre
+ * páginas de detalle, que tienen que leerse en el mismo orden. `sort` es
+ * estable, así que el orden por fecha se conserva dentro de cada grupo.
+ */
+export function saludPrimero(proyectos: Proyecto[]): Proyecto[] {
+  const esSalud = (p: Proyecto) => (p.data.area === 'salud' ? 1 : 0);
+  return [...proyectos].sort((a, b) => esSalud(b) - esSalud(a));
+}
+
 export async function getPublicaciones(lang: Idioma = 'es'): Promise<Publicacion[]> {
   const todo = deIdioma(await getCollection('publicaciones'), lang).filter((e) => !e.data.borrador);
   return todo.sort((a, b) => b.data.anio - a.data.anio);
@@ -416,6 +429,7 @@ function filaDeProyecto(p: Proyecto, conPagina: Set<string>, lang: Idioma): Fila
     kw: [...p.data.kw],
     estado: { clave: p.data.estado, etiqueta: etiquetaEstado(p.data.estado, lang) },
     contexto: p.data.contexto ? etiquetaContexto(p.data.contexto, lang) : undefined,
+    salud: p.data.area === 'salud' || undefined,
     meta: [p.data.organizacion, p.data.fecha].filter(Boolean).join(' · '),
   };
 }
@@ -450,7 +464,7 @@ export async function getIndice(lang: Idioma = 'es'): Promise<Indice> {
 
   const entradas: Record<string, Fila[]> = {
     'sobre-mi': [],
-    proyectos: proyectos.map((p) => filaDeProyecto(p, conPagina, lang)),
+    proyectos: saludPrimero(proyectos).map((p) => filaDeProyecto(p, conPagina, lang)),
     publicaciones: publicaciones.map((p) => filaDePublicacion(p, lang)),
     contacto: [],
   };
