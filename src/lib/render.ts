@@ -14,6 +14,7 @@ const TEXTOS: Record<
     uso: [string, string];
     noExiste: (seccion: string) => string;
     externo: string;
+    salud: { nombre: string; tip: string };
   }
 > = {
   es: {
@@ -22,6 +23,10 @@ const TEXTOS: Record<
     uso: ['uso', 'usos'],
     noExiste: (seccion) => `cd: ${seccion}: no existe`,
     externo: '(se abre en una pestaña nueva)',
+    salud: {
+      nombre: 'Proyecto de salud',
+      tip: 'Enfocado en salud: tecnología al servicio del bienestar de las personas.',
+    },
   },
   en: {
     cabecera: ['section', 'entries', 'description'],
@@ -29,6 +34,10 @@ const TEXTOS: Record<
     uso: ['use', 'uses'],
     noExiste: (seccion) => `cd: ${seccion}: no such directory`,
     externo: '(opens in a new tab)',
+    salud: {
+      nombre: 'Health project',
+      tip: 'Health-focused: technology in service of people’s wellbeing.',
+    },
   },
 };
 
@@ -105,6 +114,20 @@ function metaDeFila(f: Fila): string {
   return partes.join(' · ');
 }
 
+/**
+ * La marca de un proyecto de salud: una cruz que brilla, con una nota corta
+ * que aparece al pasar el mouse o al enfocarla con el teclado (tabindex) —
+ * un tooltip que solo responde al hover deja fuera a quien navega con Tab.
+ * La nota la dibuja el CSS desde `data-tip`; el nombre accesible va en
+ * aria-label, porque un lector de pantalla no lee contenido generado por CSS
+ * de forma fiable. La usan la lista (esquina del panel) y la página de
+ * detalle, para que las dos digan exactamente lo mismo.
+ */
+export function marcaSalud(lang: Idioma = 'es'): string {
+  const { nombre, tip } = TEXTOS[lang].salud;
+  return `<span class="salud" tabindex="0" role="img" aria-label="${esc(`${nombre}. ${tip}`)}" data-tip="${esc(tip)}"><span class="salud-ico" aria-hidden="true">✚</span></span>`;
+}
+
 function panel(f: Fila, lang: Idioma): string {
   const destino = f.href ?? f.externo?.href;
   // f.href es siempre una ruta propia; f.externo?.href (un DOI, cuando la
@@ -129,8 +152,8 @@ function panel(f: Fila, lang: Idioma): string {
 
   const meta = metaDeFila(f);
 
-  return `<article class="panel"${destino ? ' data-go="' + esc(destino) + '"' : ''}>
-  <h2 class="panel-t">${titulo}</h2>
+  return `<article class="panel${f.salud ? ' panel-salud' : ''}"${destino ? ' data-go="' + esc(destino) + '"' : ''}>
+  <h2 class="panel-t">${titulo}</h2>${f.salud ? `\n  ${marcaSalud(lang)}` : ''}
   ${meta ? `<p class="panel-m">${meta}</p>` : ''}
   <p class="panel-d">${esc(f.desc)}</p>
   ${chips ? `<ul class="chips">${chips}</ul>` : ''}

@@ -99,6 +99,15 @@ collections:
           options: [tesis, laboral, personal, academico],
           required: false,
         }
+      # Área a la que sirve el proyecto. «salud» le pone la marca brillante y
+      # lo manda al principio de la lista.
+      - {
+          name: area,
+          label: Área,
+          widget: select,
+          options: [salud],
+          required: false,
+        }
       - { name: organizacion, label: Organización, widget: string, required: false }
       - {
           name: fecha,
@@ -276,6 +285,15 @@ collections:
           label: Contexto,
           widget: select,
           options: [tesis, laboral, personal, academico],
+          required: false,
+        }
+      # Área a la que sirve el proyecto. «salud» le pone la marca brillante y
+      # lo manda al principio de la lista.
+      - {
+          name: area,
+          label: Área,
+          widget: select,
+          options: [salud],
           required: false,
         }
       - { name: organizacion, label: Organización, widget: string, required: false }

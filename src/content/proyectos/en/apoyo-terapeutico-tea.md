@@ -2,6 +2,7 @@
 titulo: AI-powered therapeutic support tool for autism spectrum disorder
 desc: Detection and prevention of social crises through real-time computer vision.
 estado: construyendo
+area: salud
 contexto: tesis
 organizacion: Universidad de las Fuerzas Armadas ESPE
 fecha: 2026-02

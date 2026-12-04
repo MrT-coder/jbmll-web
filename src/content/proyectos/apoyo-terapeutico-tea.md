@@ -2,6 +2,7 @@
 titulo: Herramienta de apoyo terapéutico con IA para el trastorno del espectro autista
 desc: Detección y prevención de crisis sociales mediante visión computacional en tiempo real.
 estado: construyendo
+area: salud
 contexto: tesis
 organizacion: Universidad de las Fuerzas Armadas ESPE
 fecha: 2026-02

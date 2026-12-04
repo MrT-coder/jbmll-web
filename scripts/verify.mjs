@@ -92,6 +92,11 @@ const tieneCuerpoFuente = (entrada) => entrada.body.length > 0;
 const proyectosSrc = listarColeccionMd('src/content/proyectos')
   .filter((p) => !p.data.borrador)
   .sort((a, b) => String(b.data.fecha ?? '').localeCompare(String(a.data.fecha ?? '')));
+// Mismo orden que saludPrimero() en src/lib/content.ts: el de la lista de
+// proyectos y el de la navegación j/k. Los de salud primero y, dentro de cada
+// grupo, el orden por fecha de arriba (sort es estable).
+const esSaludFuente = (p) => (p.data.area === 'salud' ? 1 : 0);
+const proyectosEnLista = [...proyectosSrc].sort((a, b) => esSaludFuente(b) - esSaludFuente(a));
 const publicacionesSrc = listarColeccionMd('src/content/publicaciones')
   .filter((p) => !p.data.borrador)
   .sort((a, b) => Number(b.data.anio ?? 0) - Number(a.data.anio ?? 0));
@@ -1403,8 +1408,8 @@ check('el artículo enlaza a su colección', art.includes('href="/proyectos"'));
 // ordenada, igual que vecinos() en src/lib/content.ts: la de índice 0 no tiene
 // anterior, pero sí siguiente; la de índice 1 enlaza de vuelta a la 0. Con
 // menos de dos proyectos no hay par que comprobar.
-if (proyectosSrc.length >= 2) {
-  const [p0, p1] = proyectosSrc;
+if (proyectosEnLista.length >= 2) {
+  const [p0, p1] = proyectosEnLista;
   const html0 = leer(`proyectos/${p0.id}.html`);
   const html1 = leer(`proyectos/${p1.id}.html`);
   check(
@@ -1414,6 +1419,38 @@ if (proyectosSrc.length >= 2) {
   );
 } else {
   skip('los artículos se enlazan entre sí (anterior/siguiente)', 'hay menos de dos proyectos para comparar');
+}
+
+// Proyectos de salud: van primero en la lista y llevan su marca (con la nota
+// en data-tip y el nombre accesible en aria-label) en la lista y en su página.
+{
+  const deSalud = proyectosSrc.filter((p) => esSaludFuente(p));
+  const ordenIndice = (JSON.parse(leer('indice.json') || '{}').entradas?.proyectos || []).map((f) => f.slug);
+  const ordenEsperado = proyectosEnLista.map((p) => p.id);
+  if (deSalud.length === 0) {
+    skip('los proyectos de salud van primero y llevan su marca', 'no hay proyectos con area: salud');
+  } else {
+    check(
+      'los proyectos de salud van primero en la lista, y dentro de cada grupo por fecha',
+      ordenIndice.join(',') === ordenEsperado.join(','),
+      `índice: ${ordenIndice.join(', ')} · esperado: ${ordenEsperado.join(', ')}`,
+    );
+    const lista = leer('proyectos.html');
+    const marcas = (lista.match(/<span class="salud"[^>]*data-tip="[^"]+"/g) || []).length;
+    check(
+      'cada proyecto de salud lleva una marca con nota en la lista, y solo ellos',
+      marcas === deSalud.length && (lista.match(/class="panel panel-salud"/g) || []).length === deSalud.length,
+      `${marcas} marcas para ${deSalud.length} proyectos de salud`,
+    );
+    const sinMarca = deSalud.filter(
+      (p) => !/<span class="salud" tabindex="0" role="img" aria-label="[^"]+" data-tip="[^"]+"/.test(leer(`proyectos/${p.id}.html`)),
+    );
+    check(
+      'la página de cada proyecto de salud muestra la marca, enfocable y con nombre accesible',
+      sinMarca.length === 0,
+      sinMarca.map((p) => p.id).join(', '),
+    );
+  }
 }
 
 console.log('\nFiguras del cuerpo (imágenes en Markdown)');

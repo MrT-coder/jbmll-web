@@ -2,6 +2,7 @@
 titulo: PeWoNu, bienestar para astronautas en misiones largas
 desc: Prototipo del NASA Space Apps Challenge 2026 que compara a cada astronauta con su propia línea base y comparte con la base en Tierra solo lo que él decide enviar.
 estado: prueba-de-concepto
+area: salud
 organizacion: NASA Space Apps Challenge 2026
 fecha: 2026-11
 destacado: true
