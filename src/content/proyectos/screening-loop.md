@@ -2,6 +2,7 @@
 titulo: Screening Loop, seguimiento de un tamizaje positivo hasta el cierre documentado
 desc: Prototipo del Future Health Digital Innovation Challenge que convierte cada resultado positivo de tamizaje de cáncer colorrectal en un caso FHIR con responsable, fecha límite y cierre con evidencia.
 estado: prueba-de-concepto
+area: salud
 organizacion: Future Health Digital Innovation Challenge 2026
 fecha: 2026-11
 st:

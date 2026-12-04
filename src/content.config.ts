@@ -73,6 +73,12 @@ const proyectos = defineCollection({
     // pierde nada quedándose sin esta clave).
     contexto: opcional(z.enum(['tesis', 'laboral', 'personal', 'academico'])),
 
+    // El área a la que sirve el proyecto. Hoy solo existe «salud»: los
+    // proyectos de salud llevan una marca propia y van primero en la lista.
+    // Es un enum y no un booleano para que sumar otra área no obligue a
+    // cambiar la forma del dato.
+    area: opcional(z.enum(['salud'])),
+
     organizacion: opcional(z.string()),
     fecha: mes,
 

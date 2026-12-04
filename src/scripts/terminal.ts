@@ -939,6 +939,10 @@ document.addEventListener('click', (ev) => {
     return;
   }
 
+  // La marca de salud muestra su nota al enfocarse: en pantallas táctiles no
+  // hay hover, y si el toque navegara al proyecto la nota nunca se vería.
+  if (t.closest('.salud')) return;
+
   const panel = t.closest<HTMLElement>('.panel[data-go]');
   if (panel && !getSelection()?.toString()) {
     const destino = panel.dataset.go;
