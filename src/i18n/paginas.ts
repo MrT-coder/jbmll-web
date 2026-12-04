@@ -36,7 +36,7 @@ export interface TextosPaginas {
     horas: string;
   };
   contacto: { descripcion: (nombre: string) => string };
-  proyectos: { descripcion: string; volver: string };
+  proyectos: { descripcion: string; volver: string; hechoCon: string };
   publicaciones: { descripcion: string; volver: string; abrirDoi: string; abrirOriginal: string };
   stack: {
     descripcion: (tech: string, usos: number) => string;
@@ -92,6 +92,7 @@ export const TEXTOS_PAGINAS: Record<Idioma, TextosPaginas> = {
       descripcion:
         'Lo que he construido: plataformas en producción, herramientas y trabajo de investigación, con el stack de cada uno.',
       volver: 'volver a proyectos',
+      hechoCon: 'hecho con',
     },
     publicaciones: {
       descripcion: 'Producción académica revisada por pares, con su DOI y el enlace al editor.',
@@ -151,6 +152,7 @@ export const TEXTOS_PAGINAS: Record<Idioma, TextosPaginas> = {
       descripcion:
         'What I have built: production platforms, tools and research work, with the stack of each one.',
       volver: 'back to projects',
+      hechoCon: 'built with',
     },
     publicaciones: {
       descripcion: 'Peer-reviewed academic output, with its DOI and a link to the publisher.',

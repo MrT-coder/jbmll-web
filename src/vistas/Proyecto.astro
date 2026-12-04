@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import Terminal from '../components/Terminal.astro';
 import Visor from '../components/Visor.astro';
 import { etiquetaEstado, etiquetaContexto, type Idioma, type Proyecto } from '../lib/content';
-import { marcaSalud, slugTech } from '../lib/render';
+import { marcaExterna, marcaSalud, propsExterno, slugTech } from '../lib/render';
 import { rutaLocal } from '../i18n/rutas';
 import { TEXTOS_PAGINAS } from '../i18n/paginas';
 
@@ -31,6 +31,8 @@ const { Content } = await render(proyecto);
 // (organización, fecha) cierra igual que antes.
 const estadoEtiqueta = etiquetaEstado(proyecto.data.estado, lang);
 const contextoEtiqueta = proyecto.data.contexto ? etiquetaContexto(proyecto.data.contexto, lang) : null;
+// El repositorio de Gentle AI: el mismo destino al que enlaza su badge oficial.
+const GENTLE_AI = 'https://github.com/Gentleman-Programming/gentle-ai';
 const meta = [proyecto.data.organizacion, proyecto.data.fecha].filter(Boolean).join(' · ');
 ---
 
@@ -77,6 +79,19 @@ const meta = [proyecto.data.organizacion, proyecto.data.fecha].filter(Boolean).j
            ningún <dialog id="visor"> que scripts/visor.ts pueda abrir — el
            mismo candado que ya hace falta en /sobre-mi para certificados. -->
       <Visor lang={lang} />
+
+      {
+        proyecto.data.gentleAi && (
+          <p class="hecho-con">
+            <span aria-hidden="true"># </span>
+            {T.hechoCon}{' '}
+            <a href={GENTLE_AI} {...propsExterno(GENTLE_AI)}>
+              gentle-ai
+              <Fragment set:html={marcaExterna(lang)} />
+            </a>
+          </p>
+        )
+      }
 
       <footer class="eof">
         <p class="eof-mark">(END)</p>

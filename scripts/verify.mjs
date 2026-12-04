@@ -1453,6 +1453,18 @@ if (proyectosEnLista.length >= 2) {
   }
 }
 
+// Hecho con Gentle AI: la línea del cierre aparece en las páginas de los
+// proyectos con `gentleAi: true`, enlazada al repositorio, y en ninguna otra.
+{
+  const conGentle = proyectosSrc.filter((p) => p.data.gentleAi === true).map((p) => p.id);
+  const lineaGentle = (id) =>
+    /<p class="hecho-con">[\s\S]*?href="https:\/\/github\.com\/Gentleman-Programming\/gentle-ai"/.test(
+      leer(`proyectos/${id}.html`),
+    );
+  const mal = proyectosSrc.filter((p) => lineaGentle(p.id) !== conGentle.includes(p.id)).map((p) => p.id);
+  check('la línea «hecho con gentle-ai» sale solo en los proyectos marcados con gentleAi', mal.length === 0, mal.join(', '));
+}
+
 console.log('\nFiguras del cuerpo (imágenes en Markdown)');
 // rehype-figuras.mjs (conectado desde astro.config.mjs) envuelve cada <img>
 // del cuerpo en <figure class="figura">, con <figcaption> cuando el Markdown
