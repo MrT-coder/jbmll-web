@@ -214,6 +214,23 @@
   line-height: var(--lh);
 }
 
+/* ── Hecho con Gentle AI ────────────────────────────────────────────────────
+   Una línea al cierre del artículo, como un comentario de terminal, para los
+   proyectos hechos con Gentle AI. No es el PNG del badge oficial (ese va en el
+   README del repo): aquí rompería la paleta. El enlace va en --red, el tono
+   rosado de la paleta, como guiño a la rosa de la marca; ya está contrastado
+   contra --bg (scripts/verify.mjs). */
+.hecho-con {
+  max-width: 64ch;
+  margin: var(--space-7) 0 0;
+  color: var(--dim);
+  font-size: var(--text-sm);
+}
+
+.hecho-con a {
+  color: var(--red);
+}
+
 /* ── Fin de artículo ───────────────────────────────────────────────────────
    `less` cierra el búfer con (END). Acá ese marcador además ofrece las salidas,
    y cada una lleva escrita la tecla: se usa con el ratón y de paso se aprende
