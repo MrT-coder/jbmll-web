@@ -95,6 +95,10 @@ const proyectos = defineCollection({
     repo: opcional(z.url()),
     demo: opcional(z.url()),
     destacado: z.boolean().default(false),
+    // El proyecto se hizo con Gentle AI (github.com/Gentleman-Programming/gentle-ai).
+    // Se marca solo cuando el README del repositorio ya lleva el badge oficial
+    // «Built with Gentle-AI»: la web repite lo que el repo declara, no lo supone.
+    gentleAi: z.boolean().default(false),
     borrador: z.boolean().default(false),
   }),
 });

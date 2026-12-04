@@ -129,6 +129,7 @@ collections:
       - { name: repo, label: Repositorio, widget: string, type: url, required: false }
       - { name: demo, label: Demo, widget: string, type: url, required: false }
       - { name: destacado, label: Destacado, widget: boolean, default: false }
+      - { name: gentleAi, label: Hecho con Gentle AI, widget: boolean, default: false }
       - { name: borrador, label: Borrador, widget: boolean, default: false }
       # La prosa del proyecto: va fuera del frontmatter, en el cuerpo del
       # Markdown, y es lo que la página de detalle renderiza. No es una clave
@@ -317,6 +318,7 @@ collections:
       - { name: repo, label: Repositorio, widget: string, type: url, required: false }
       - { name: demo, label: Demo, widget: string, type: url, required: false }
       - { name: destacado, label: Destacado, widget: boolean, default: false }
+      - { name: gentleAi, label: Hecho con Gentle AI, widget: boolean, default: false }
       - { name: borrador, label: Borrador, widget: boolean, default: false }
       # La prosa del proyecto: va fuera del frontmatter, en el cuerpo del
       # Markdown, y es lo que la página de detalle renderiza. No es una clave

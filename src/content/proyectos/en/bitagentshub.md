@@ -15,6 +15,7 @@ kw:
   - open source
 repo: https://github.com/MrT-coder/bitagentshub
 destacado: false
+gentleAi: true
 borrador: false
 ---
 
