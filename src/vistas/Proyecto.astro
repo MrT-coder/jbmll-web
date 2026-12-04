@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import Terminal from '../components/Terminal.astro';
 import Visor from '../components/Visor.astro';
 import { etiquetaEstado, etiquetaContexto, type Idioma, type Proyecto } from '../lib/content';
-import { slugTech } from '../lib/render';
+import { marcaSalud, slugTech } from '../lib/render';
 import { rutaLocal } from '../i18n/rutas';
 import { TEXTOS_PAGINAS } from '../i18n/paginas';
 
@@ -45,6 +45,7 @@ const meta = [proyecto.data.organizacion, proyecto.data.fecha].filter(Boolean).j
     <article class="lectura">
       <h1 class="lectura-t">{proyecto.data.titulo}</h1>
       <p class="lectura-m">
+        {proyecto.data.area === 'salud' && <Fragment set:html={marcaSalud(lang) + ' '} />}
         <span class={`estado estado-${proyecto.data.estado}`}>{estadoEtiqueta}</span>
         {contextoEtiqueta && ` · ${contextoEtiqueta}`}
         {meta && ` · ${meta}`}

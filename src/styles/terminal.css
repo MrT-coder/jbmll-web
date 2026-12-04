@@ -445,6 +445,94 @@ a.go:focus-visible {
   color: var(--red);
 }
 
+/* ── Marca de salud ─────────────────────────────────────────────────────────
+   Una cruz que brilla en la esquina superior derecha del panel, encajada en el
+   borde igual que el título (ver marcaSalud() en src/lib/render.ts). En la
+   página de detalle va al inicio de la línea de metadatos. La nota sale de
+   `data-tip` al pasar el mouse o al enfocarla, sin fundido: el contenido nunca
+   se oculta con opacity: 0 (lo vigila scripts/verify.mjs). El pulso se apaga
+   con prefers-reduced-motion (tokens.css) y el brillo estático se queda. */
+.salud {
+  position: relative;
+  display: inline-block;
+  padding: 0 0.6ch;
+  color: var(--green);
+  background: var(--bg);
+  cursor: help;
+  outline-offset: 2px;
+}
+
+.salud-ico {
+  display: inline-block;
+  font-weight: 700;
+  text-shadow:
+    0 0 4px var(--green),
+    0 0 10px color-mix(in srgb, var(--green) 60%, transparent);
+  animation: brillo-salud var(--mov-pulso) ease-in-out infinite;
+}
+
+@keyframes brillo-salud {
+  50% {
+    text-shadow:
+      0 0 6px var(--green),
+      0 0 16px color-mix(in srgb, var(--green) 80%, transparent);
+    transform: scale(1.12);
+  }
+}
+
+.panel-salud {
+  border-color: color-mix(in srgb, var(--green) 45%, var(--line2));
+}
+
+/* El título comparte el borde de arriba con la marca: se le reserva su
+   esquina para que un título largo no pase por debajo de la cruz. */
+.panel-salud > .panel-t {
+  max-width: calc(100% - 6ch);
+}
+
+.panel-salud > .salud {
+  position: absolute;
+  /* Centrada sobre el borde: media línea hacia arriba, más el propio borde. */
+  top: calc(var(--lh-snug) * -0.5em - 1px);
+  right: 1ch;
+  font-size: var(--text-base);
+  line-height: var(--lh-snug);
+}
+
+.salud::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  left: 0;
+  z-index: 10;
+  width: max-content;
+  max-width: min(32ch, 80vw);
+  padding: var(--space-2) 1ch;
+  border: 1px solid var(--green);
+  background: var(--panel);
+  color: var(--fg);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: var(--lh-snug);
+  white-space: normal;
+  text-shadow: none;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* En la esquina derecha del panel la nota se abre hacia la izquierda, para no
+   salirse de la pantalla. */
+.panel-salud > .salud::after {
+  left: auto;
+  right: 0;
+}
+
+.salud:hover::after,
+.salud:focus-visible::after,
+.salud:focus::after {
+  visibility: visible;
+}
+
 .panel-d {
   margin: 0;
   color: var(--muted);

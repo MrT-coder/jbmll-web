@@ -2,6 +2,7 @@
 titulo: PeWoNu, wellbeing for astronauts on long missions
 desc: NASA Space Apps Challenge 2026 prototype that compares each astronaut against their own baseline and shares with the ground base only what the astronaut chooses to send.
 estado: prueba-de-concepto
+area: salud
 organizacion: NASA Space Apps Challenge 2026
 fecha: 2026-11
 destacado: true

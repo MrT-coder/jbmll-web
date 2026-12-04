@@ -2,6 +2,7 @@
 titulo: Screening Loop, following a positive screening result to documented closure
 desc: Prototype for the Future Health Digital Innovation Challenge that turns every positive colorectal cancer screening result into a FHIR case with an owner, a due date and closure backed by evidence.
 estado: prueba-de-concepto
+area: salud
 organizacion: Future Health Digital Innovation Challenge 2026
 fecha: 2026-11
 st:

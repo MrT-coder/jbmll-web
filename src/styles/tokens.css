@@ -110,6 +110,7 @@
   --mov-arranque: 80ms; /* ritmo del arranque, algo más pausado */
   --mov-tipeo: 25ms; /* por carácter del comando que se «escribe» */
   --mov-deslizar: 220ms; /* el indicador de la barra lateral */
+  --mov-pulso: 2400ms; /* el brillo de la marca de salud, un ciclo completo */
 
   /* Lo pisa visualViewport cuando sube el teclado: dvh no siempre lo refleja
      y la statusline queda tapada. Ver Terminal.astro. */
