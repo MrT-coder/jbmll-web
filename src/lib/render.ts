@@ -15,6 +15,7 @@ const TEXTOS: Record<
     noExiste: (seccion: string) => string;
     externo: string;
     salud: { nombre: string; tip: string };
+    destacado: { nombre: string; tip: string };
   }
 > = {
   es: {
@@ -27,6 +28,10 @@ const TEXTOS: Record<
       nombre: 'Proyecto de salud',
       tip: 'Enfocado en salud: tecnología al servicio del bienestar de las personas.',
     },
+    destacado: {
+      nombre: 'Proyecto destacado',
+      tip: 'Destacado: uno de los proyectos que mejor muestran mi trabajo.',
+    },
   },
   en: {
     cabecera: ['section', 'entries', 'description'],
@@ -37,6 +42,10 @@ const TEXTOS: Record<
     salud: {
       nombre: 'Health project',
       tip: 'Health-focused: technology in service of people’s wellbeing.',
+    },
+    destacado: {
+      nombre: 'Featured project',
+      tip: 'Featured: one of the projects that best show my work.',
     },
   },
 };
@@ -114,18 +123,28 @@ function metaDeFila(f: Fila): string {
   return partes.join(' · ');
 }
 
+/** Los glifos de cada marca: ★ destacado, ✚ salud. */
+const GLIFOS = { destacado: '★', salud: '✚' } as const;
+
 /**
- * La marca de un proyecto de salud: una cruz que brilla, con una nota corta
- * que aparece al pasar el mouse o al enfocarla con el teclado (tabindex) —
- * un tooltip que solo responde al hover deja fuera a quien navega con Tab.
- * La nota la dibuja el CSS desde `data-tip`; el nombre accesible va en
- * aria-label, porque un lector de pantalla no lee contenido generado por CSS
- * de forma fiable. La usan la lista (esquina del panel) y la página de
- * detalle, para que las dos digan exactamente lo mismo.
+ * Las marcas de un proyecto: ★ si es destacado y ✚ si es de salud, en ese
+ * orden. Cada una lleva una nota corta que aparece al pasar el mouse o al
+ * enfocarla con el teclado (tabindex): un tooltip que solo responde al hover
+ * deja fuera a quien navega con Tab. La nota la dibuja el CSS desde
+ * `data-tip`; el nombre accesible va en aria-label, porque un lector de
+ * pantalla no lee contenido generado por CSS de forma fiable. El color del
+ * borde del panel repite lo mismo, pero nunca es la única señal (WCAG 1.4.1).
+ * La usan la lista (esquina del panel) y la página de detalle, para que las
+ * dos digan exactamente lo mismo. Sin marcas devuelve ''.
  */
-export function marcaSalud(lang: Idioma = 'es'): string {
-  const { nombre, tip } = TEXTOS[lang].salud;
-  return `<span class="salud" tabindex="0" role="img" aria-label="${esc(`${nombre}. ${tip}`)}" data-tip="${esc(tip)}"><span class="salud-ico" aria-hidden="true">✚</span></span>`;
+export function marcasDe(p: { destacado?: boolean; salud?: boolean }, lang: Idioma = 'es'): string {
+  const tipos = (['destacado', 'salud'] as const).filter((t) => p[t]);
+  if (tipos.length === 0) return '';
+  const marcas = tipos.map((t) => {
+    const { nombre, tip } = TEXTOS[lang][t];
+    return `<span class="marca marca-${t}" tabindex="0" role="img" aria-label="${esc(`${nombre}. ${tip}`)}" data-tip="${esc(tip)}"><span class="marca-ico" aria-hidden="true">${GLIFOS[t]}</span></span>`;
+  });
+  return `<span class="marcas">${marcas.join('')}</span>`;
 }
 
 function panel(f: Fila, lang: Idioma): string {
@@ -152,8 +171,13 @@ function panel(f: Fila, lang: Idioma): string {
 
   const meta = metaDeFila(f);
 
-  return `<article class="panel${f.salud ? ' panel-salud' : ''}"${destino ? ' data-go="' + esc(destino) + '"' : ''}>
-  <h2 class="panel-t">${titulo}</h2>${f.salud ? `\n  ${marcaSalud(lang)}` : ''}
+  // El borde: dorado si es destacado (aunque también sea de salud), verde si
+  // solo es de salud. Las marcas de la esquina dicen las dos cosas.
+  const clase = f.destacado ? ' panel-destacado' : f.salud ? ' panel-salud' : '';
+  const marcas = marcasDe(f, lang);
+
+  return `<article class="panel${clase}"${destino ? ' data-go="' + esc(destino) + '"' : ''}>
+  <h2 class="panel-t">${titulo}</h2>${marcas ? `\n  ${marcas}` : ''}
   ${meta ? `<p class="panel-m">${meta}</p>` : ''}
   <p class="panel-d">${esc(f.desc)}</p>
   ${chips ? `<ul class="chips">${chips}</ul>` : ''}

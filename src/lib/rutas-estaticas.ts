@@ -1,6 +1,6 @@
 import {
   getProyectos,
-  saludPrimero,
+  ordenDeLista,
   getPublicaciones,
   getStackConPagina,
   getTechsConPagina,
@@ -18,7 +18,7 @@ import { slugTech } from './render';
 export async function rutasDeProyecto(lang: Idioma) {
   const [todos, conPagina] = await Promise.all([getProyectos(lang), getTechsConPagina(lang)]);
   // Mismo orden que la lista: j/k recorren los proyectos tal como se ven ahí.
-  const proyectos = saludPrimero(todos);
+  const proyectos = ordenDeLista(todos);
   return proyectos.map((p) => ({
     params: { slug: p.id },
     props: { lang, proyecto: p, conPagina, ...vecinos(proyectos, p.id) },
