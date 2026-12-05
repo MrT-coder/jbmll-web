@@ -58,6 +58,23 @@
   align-items: baseline;
   margin-top: var(--space-2);
 }
+/* La línea viva va fija al pie de la terminal, como la línea de comandos de
+   vim: siempre a la vista, esté donde esté el scroll. Es sticky y no fixed,
+   así que sigue ocupando su lugar en el flujo: al final del scroll queda en
+   su sitio y no tapa nada. El fondo opaco evita que la salida se lea a
+   través de ella al desplazarse. */
+.inputline.actual {
+  position: sticky;
+  /* El borde inferior de la terminal (.term en Terminal.astro) tiene un
+     relleno de --space-3, y sticky se detiene antes de él: por esa franja se
+     asomaba la salida. Bajarla ese mismo relleno, y rellenarla otro tanto con
+     fondo, la apoya justo sobre la barra de estado. */
+  bottom: calc(-1 * var(--space-3));
+  z-index: 5;
+  margin-top: 0;
+  padding-block: var(--space-2) calc(var(--space-2) + var(--space-3));
+  background: var(--bg);
+}
 .inputline .brain {
   flex: 0 0 auto;
   margin-right: var(--space-3);
@@ -191,7 +208,8 @@
   .inputline.typing .tap-hint {
     display: none;
   }
-  .inputline {
+  .inputline,
+  .inputline.actual {
     padding: var(--space-3) 0;
     border-top: 1px solid var(--line);
     border-bottom: 1px solid var(--line);
@@ -445,30 +463,55 @@ a.go:focus-visible {
   color: var(--red);
 }
 
-/* ── Marca de salud ─────────────────────────────────────────────────────────
-   Una cruz que brilla en la esquina superior derecha del panel, encajada en el
-   borde igual que el título (ver marcaSalud() en src/lib/render.ts). En la
-   página de detalle va al inicio de la línea de metadatos. La nota sale de
-   `data-tip` al pasar el mouse o al enfocarla, sin fundido: el contenido nunca
-   se oculta con opacity: 0 (lo vigila scripts/verify.mjs). El pulso se apaga
-   con prefers-reduced-motion (tokens.css) y el brillo estático se queda. */
-.salud {
+/* ── Marcas: destacado y salud ──────────────────────────────────────────────
+   ★ dorada para los destacados y ✚ verde con brillo para los de salud, juntas
+   en la esquina superior derecha del panel, encajadas en el borde igual que el
+   título (ver marcasDe() en src/lib/render.ts). En la página de detalle van al
+   inicio de la línea de metadatos. El borde repite la señal: dorado si es
+   destacado (aunque también sea de salud), verde si solo es de salud.
+
+   La nota sale de `data-tip` al pasar el mouse o al enfocar la marca, sin
+   fundido: el contenido nunca se oculta con opacity: 0 (lo vigila
+   scripts/verify.mjs). El pulso de la ✚ se apaga con prefers-reduced-motion
+   (tokens.css) y el brillo estático se queda. La ★ no late: dos marcas
+   latiendo juntas competirían entre sí. */
+.marcas {
+  display: inline-flex;
+  gap: 0.6ch;
+  margin-right: 1ch;
+}
+
+.marca {
   position: relative;
   display: inline-block;
-  padding: 0 0.6ch;
-  color: var(--green);
-  background: var(--bg);
   cursor: help;
   outline-offset: 2px;
 }
 
-.salud-ico {
+.marca-ico {
   display: inline-block;
   font-weight: 700;
+}
+
+.marca-salud {
+  color: var(--green);
+}
+
+.marca-salud .marca-ico {
   text-shadow:
     0 0 4px var(--green),
     0 0 10px color-mix(in srgb, var(--green) 60%, transparent);
   animation: brillo-salud var(--mov-pulso) ease-in-out infinite;
+}
+
+.marca-destacado {
+  color: var(--gold);
+}
+
+.marca-destacado .marca-ico {
+  text-shadow:
+    0 0 4px var(--gold),
+    0 0 10px color-mix(in srgb, var(--gold) 55%, transparent);
 }
 
 @keyframes brillo-salud {
@@ -484,22 +527,29 @@ a.go:focus-visible {
   border-color: color-mix(in srgb, var(--green) 45%, var(--line2));
 }
 
-/* El título comparte el borde de arriba con la marca: se le reserva su
-   esquina para que un título largo no pase por debajo de la cruz. */
-.panel-salud > .panel-t {
-  max-width: calc(100% - 6ch);
+.panel-destacado {
+  border-color: color-mix(in srgb, var(--gold) 60%, var(--line2));
 }
 
-.panel-salud > .salud {
+/* El título comparte el borde de arriba con las marcas: se les reserva su
+   esquina para que un título largo no pase por debajo. */
+.panel:has(> .marcas) > .panel-t {
+  max-width: calc(100% - 8ch);
+}
+
+.panel > .marcas {
   position: absolute;
-  /* Centrada sobre el borde: media línea hacia arriba, más el propio borde. */
+  /* Centradas sobre el borde: media línea hacia arriba, más el propio borde. */
   top: calc(var(--lh-snug) * -0.5em - 1px);
   right: 1ch;
+  margin: 0;
+  padding: 0 0.6ch;
+  background: var(--bg);
   font-size: var(--text-base);
   line-height: var(--lh-snug);
 }
 
-.salud::after {
+.marca::after {
   content: attr(data-tip);
   position: absolute;
   top: calc(100% + var(--space-2));
@@ -508,7 +558,7 @@ a.go:focus-visible {
   width: max-content;
   max-width: min(32ch, 80vw);
   padding: var(--space-2) 1ch;
-  border: 1px solid var(--green);
+  border: 1px solid currentColor;
   background: var(--panel);
   color: var(--fg);
   font-size: var(--text-sm);
@@ -520,16 +570,25 @@ a.go:focus-visible {
   visibility: hidden;
 }
 
+/* La nota de un borde de color hereda el color de su marca. */
+.marca-salud::after {
+  border-color: var(--green);
+}
+
+.marca-destacado::after {
+  border-color: var(--gold);
+}
+
 /* En la esquina derecha del panel la nota se abre hacia la izquierda, para no
    salirse de la pantalla. */
-.panel-salud > .salud::after {
+.panel > .marcas .marca::after {
   left: auto;
   right: 0;
 }
 
-.salud:hover::after,
-.salud:focus-visible::after,
-.salud:focus::after {
+.marca:hover::after,
+.marca:focus-visible::after,
+.marca:focus::after {
   visibility: visible;
 }
 

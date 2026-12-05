@@ -59,16 +59,17 @@ export async function getProyectos(lang: Idioma = 'es'): Promise<Proyecto[]> {
 }
 
 /**
- * El orden en que se muestran los proyectos: los de salud primero y, dentro
- * de cada grupo, el de getProyectos() (más reciente primero). No se aplica en
+ * El orden en que se muestran los proyectos, en tres grupos: primero los
+ * destacados (sean o no de salud), después los de salud y al final el resto.
+ * Dentro de cada grupo manda el orden de getProyectos() (más reciente
+ * primero): `sort` es estable, así que se conserva. No se aplica en
  * getProyectos() porque el CV y «sobre mí» siguen un orden puramente
  * cronológico; esto es solo para la lista y para la navegación j/k entre
- * páginas de detalle, que tienen que leerse en el mismo orden. `sort` es
- * estable, así que el orden por fecha se conserva dentro de cada grupo.
+ * páginas de detalle, que tienen que leerse en el mismo orden.
  */
-export function saludPrimero(proyectos: Proyecto[]): Proyecto[] {
-  const esSalud = (p: Proyecto) => (p.data.area === 'salud' ? 1 : 0);
-  return [...proyectos].sort((a, b) => esSalud(b) - esSalud(a));
+export function ordenDeLista(proyectos: Proyecto[]): Proyecto[] {
+  const grupo = (p: Proyecto) => (p.data.destacado ? 2 : p.data.area === 'salud' ? 1 : 0);
+  return [...proyectos].sort((a, b) => grupo(b) - grupo(a));
 }
 
 export async function getPublicaciones(lang: Idioma = 'es'): Promise<Publicacion[]> {
@@ -430,6 +431,7 @@ function filaDeProyecto(p: Proyecto, conPagina: Set<string>, lang: Idioma): Fila
     estado: { clave: p.data.estado, etiqueta: etiquetaEstado(p.data.estado, lang) },
     contexto: p.data.contexto ? etiquetaContexto(p.data.contexto, lang) : undefined,
     salud: p.data.area === 'salud' || undefined,
+    destacado: p.data.destacado || undefined,
     meta: [p.data.organizacion, p.data.fecha].filter(Boolean).join(' · '),
   };
 }
@@ -464,7 +466,7 @@ export async function getIndice(lang: Idioma = 'es'): Promise<Indice> {
 
   const entradas: Record<string, Fila[]> = {
     'sobre-mi': [],
-    proyectos: saludPrimero(proyectos).map((p) => filaDeProyecto(p, conPagina, lang)),
+    proyectos: ordenDeLista(proyectos).map((p) => filaDeProyecto(p, conPagina, lang)),
     publicaciones: publicaciones.map((p) => filaDePublicacion(p, lang)),
     contacto: [],
   };
