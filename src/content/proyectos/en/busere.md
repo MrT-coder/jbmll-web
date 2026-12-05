@@ -4,7 +4,7 @@ desc: Psychologists create their own tests, deliver them by link to respondents 
 estado: construyendo
 contexto: personal
 fecha: 2026-04
-destacado: false
+destacado: true
 st:
   - Java
   - Spring Boot

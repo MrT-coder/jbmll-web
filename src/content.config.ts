@@ -74,7 +74,8 @@ const proyectos = defineCollection({
     contexto: opcional(z.enum(['tesis', 'laboral', 'personal', 'academico'])),
 
     // El área a la que sirve el proyecto. Hoy solo existe «salud»: los
-    // proyectos de salud llevan una marca propia y van primero en la lista.
+    // proyectos de salud llevan una marca propia y van antes que el resto
+    // (después de los destacados).
     // Es un enum y no un booleano para que sumar otra área no obligue a
     // cambiar la forma del dato.
     area: opcional(z.enum(['salud'])),
@@ -94,6 +95,9 @@ const proyectos = defineCollection({
 
     repo: opcional(z.url()),
     demo: opcional(z.url()),
+    // Los destacados llevan borde dorado y ★, y van primero en la lista (ver
+    // ordenDeLista() en src/lib/content.ts). Pocos: si son muchos, deja de
+    // significar algo.
     destacado: z.boolean().default(false),
     // El proyecto se hizo con Gentle AI (github.com/Gentleman-Programming/gentle-ai).
     // Se marca solo cuando el README del repositorio ya lleva el badge oficial

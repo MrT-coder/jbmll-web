@@ -92,11 +92,14 @@ const tieneCuerpoFuente = (entrada) => entrada.body.length > 0;
 const proyectosSrc = listarColeccionMd('src/content/proyectos')
   .filter((p) => !p.data.borrador)
   .sort((a, b) => String(b.data.fecha ?? '').localeCompare(String(a.data.fecha ?? '')));
-// Mismo orden que saludPrimero() en src/lib/content.ts: el de la lista de
-// proyectos y el de la navegación j/k. Los de salud primero y, dentro de cada
-// grupo, el orden por fecha de arriba (sort es estable).
-const esSaludFuente = (p) => (p.data.area === 'salud' ? 1 : 0);
-const proyectosEnLista = [...proyectosSrc].sort((a, b) => esSaludFuente(b) - esSaludFuente(a));
+// Mismo orden que ordenDeLista() en src/lib/content.ts: el de la lista de
+// proyectos y el de la navegación j/k. Primero los destacados, después los de
+// salud y al final el resto; dentro de cada grupo, el orden por fecha de
+// arriba (sort es estable).
+const esSaludFuente = (p) => p.data.area === 'salud';
+const esDestacadoFuente = (p) => p.data.destacado === true;
+const grupoFuente = (p) => (esDestacadoFuente(p) ? 2 : esSaludFuente(p) ? 1 : 0);
+const proyectosEnLista = [...proyectosSrc].sort((a, b) => grupoFuente(b) - grupoFuente(a));
 const publicacionesSrc = listarColeccionMd('src/content/publicaciones')
   .filter((p) => !p.data.borrador)
   .sort((a, b) => Number(b.data.anio ?? 0) - Number(a.data.anio ?? 0));
@@ -1421,36 +1424,55 @@ if (proyectosEnLista.length >= 2) {
   skip('los artículos se enlazan entre sí (anterior/siguiente)', 'hay menos de dos proyectos para comparar');
 }
 
-// Proyectos de salud: van primero en la lista y llevan su marca (con la nota
-// en data-tip y el nombre accesible en aria-label) en la lista y en su página.
+// Destacados y salud: el orden de la lista (destacados, salud, resto), las
+// marcas de cada uno (★ y ✚, con nota en data-tip y nombre accesible en
+// aria-label) en la lista y en su página, y el borde de cada panel: dorado si
+// es destacado, verde si solo es de salud.
 {
-  const deSalud = proyectosSrc.filter((p) => esSaludFuente(p));
   const ordenIndice = (JSON.parse(leer('indice.json') || '{}').entradas?.proyectos || []).map((f) => f.slug);
   const ordenEsperado = proyectosEnLista.map((p) => p.id);
-  if (deSalud.length === 0) {
-    skip('los proyectos de salud van primero y llevan su marca', 'no hay proyectos con area: salud');
-  } else {
-    check(
-      'los proyectos de salud van primero en la lista, y dentro de cada grupo por fecha',
-      ordenIndice.join(',') === ordenEsperado.join(','),
-      `índice: ${ordenIndice.join(', ')} · esperado: ${ordenEsperado.join(', ')}`,
-    );
-    const lista = leer('proyectos.html');
-    const marcas = (lista.match(/<span class="salud"[^>]*data-tip="[^"]+"/g) || []).length;
-    check(
-      'cada proyecto de salud lleva una marca con nota en la lista, y solo ellos',
-      marcas === deSalud.length && (lista.match(/class="panel panel-salud"/g) || []).length === deSalud.length,
-      `${marcas} marcas para ${deSalud.length} proyectos de salud`,
-    );
-    const sinMarca = deSalud.filter(
-      (p) => !/<span class="salud" tabindex="0" role="img" aria-label="[^"]+" data-tip="[^"]+"/.test(leer(`proyectos/${p.id}.html`)),
-    );
-    check(
-      'la página de cada proyecto de salud muestra la marca, enfocable y con nombre accesible',
-      sinMarca.length === 0,
-      sinMarca.map((p) => p.id).join(', '),
-    );
-  }
+  check(
+    'la lista va con los destacados primero, después los de salud y luego el resto, cada grupo por fecha',
+    ordenIndice.join(',') === ordenEsperado.join(','),
+    `índice: ${ordenIndice.join(', ')} · esperado: ${ordenEsperado.join(', ')}`,
+  );
+
+  const lista = leer('proyectos.html');
+  const paneles = [...lista.matchAll(/<article class="panel([^"]*)"[^>]*>([\s\S]*?)<\/article>/g)].map((m) => ({
+    clase: m[1].trim(),
+    html: m[2],
+  }));
+  const marcaCompleta = (tipo) =>
+    new RegExp(`<span class="marca marca-${tipo}" tabindex="0" role="img" aria-label="[^"]+" data-tip="[^"]+"`);
+  const malEnLista = proyectosEnLista
+    .map((p, i) => ({ p, panel: paneles[i] }))
+    .filter(({ p, panel }) => {
+      if (!panel) return true;
+      const claseEsperada = esDestacadoFuente(p) ? 'panel-destacado' : esSaludFuente(p) ? 'panel-salud' : '';
+      return (
+        panel.clase !== claseEsperada ||
+        marcaCompleta('destacado').test(panel.html) !== esDestacadoFuente(p) ||
+        marcaCompleta('salud').test(panel.html) !== esSaludFuente(p)
+      );
+    })
+    .map(({ p }) => p.id);
+  check(
+    'en la lista, cada panel lleva su borde y sus marcas (★ destacado, ✚ salud), y solo los que corresponden',
+    paneles.length === proyectosEnLista.length && malEnLista.length === 0,
+    malEnLista.join(', '),
+  );
+
+  const malEnDetalle = proyectosSrc
+    .filter((p) => {
+      const html = leer(`proyectos/${p.id}.html`);
+      return marcaCompleta('destacado').test(html) !== esDestacadoFuente(p) || marcaCompleta('salud').test(html) !== esSaludFuente(p);
+    })
+    .map((p) => p.id);
+  check(
+    'la página de cada proyecto muestra sus marcas, enfocables y con nombre accesible, y solo las suyas',
+    malEnDetalle.length === 0,
+    malEnDetalle.join(', '),
+  );
 }
 
 // Hecho con Gentle AI: la línea del cierre aparece en las páginas de los
