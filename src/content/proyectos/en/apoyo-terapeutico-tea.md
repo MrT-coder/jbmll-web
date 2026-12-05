@@ -6,7 +6,7 @@ area: salud
 contexto: tesis
 organizacion: Universidad de las Fuerzas Armadas ESPE
 fecha: 2026-02
-destacado: true
+destacado: false
 st:
   - Python
   - Flet

@@ -3,7 +3,7 @@ titulo: Corporate website and self-managed CMS for a law firm
 desc: Full-stack platform that non-technical staff manage without touching code.
 estado: produccion
 fecha: 2025-01
-destacado: true
+destacado: false
 demo: https://hartfirmadeabogados.com/
 st:
   - PHP

@@ -103,9 +103,18 @@ const el = <K extends keyof HTMLElementTagNameMap>(
 // sentido cuando ya hay alguien ejecutando comandos.
 let arrancando = true;
 
+// Después de navegar a una pantalla (cd, un clic en la barra lateral, volver a
+// ~) la vista se queda arriba, igual que al entrar por URL: lo primero de una
+// sección es lo más importante (los proyectos destacados, por ejemplo), y la
+// línea de entrada ya no necesita el desplazamiento para verse, porque va fija
+// al pie (.inputline.actual en terminal.css). El resto de los comandos (help,
+// un error) sigue desplazándose a su salida, como en cualquier terminal.
+// run() lo apaga antes de ejecutar; navegar() y reiniciar() lo encienden.
+let fijarArriba = false;
+
 const push = (n: Node) => {
   scroll.append(n);
-  if (!arrancando) term.scrollTop = term.scrollHeight;
+  if (!arrancando && !fijarArriba) term.scrollTop = term.scrollHeight;
 };
 
 const line = (cls: string, txt: string) => push(el('div', 'out ' + cls, txt));
@@ -338,7 +347,9 @@ addEventListener('pageshow', (ev) => {
 // ── Prompt ─────────────────────────────────────────────────────────────────
 
 function prompt() {
-  const l = el('div', 'out inputline');
+  // .actual: la línea viva, la única que va fija al pie (terminal.css). Las
+  // anteriores quedan en el historial, en su lugar.
+  const l = el('div', 'out inputline actual');
   const brain = el('span', 'brain ' + (ok ? 'ok' : 'err'), BRAIN);
   if (TOUCH) {
     // El campo real ocupa el lugar del texto y del cursor. .typed sigue
@@ -420,6 +431,8 @@ function navegar(seccion: string, empujar = true): boolean {
   // otra vez a mitad de una cascada, no quedan relojes ni nodos a medio mostrar.
   terminarAnimacion();
   for (const nodo of [...scroll.children]) if (nodo !== nodoLead) nodo.remove();
+  fijarArriba = true;
+  term.scrollTop = 0;
   const comando = seccion ? `cd ${seccion}` : 'ls';
   const linea = el('div', 'out done');
   const typed = el('span', 'typed', comando);
@@ -610,6 +623,7 @@ function reiniciar(): boolean {
   term.dataset.seccion = '';
   term.dataset.detalle = '';
   if (stPath) stPath.textContent = '~/';
+  fijarArriba = true;
   term.scrollTop = 0;
   // En una microtarea y no aquí: quien llamó a reiniciar() añade el prompt justo
   // después (run(), los clics), y tiene que existir para entrar en la cascada;
@@ -625,12 +639,13 @@ function run() {
   // Quien ejecuta algo no espera a que termine la animación anterior, y lo que
   // este comando añada no debe quedar oculto detrás de ella.
   terminarAnimacion();
+  fijarArriba = false;
   if (live) {
     live.node.querySelector('.caret')?.remove();
     live.node.querySelector('.tap-hint')?.remove();
     // La línea deja de ser la viva: el comando ejecutado vuelve a verse en
     // .typed y el campo (que prompt() muda a la línea nueva) se oculta aquí.
-    live.node.classList.remove('vivo');
+    live.node.classList.remove('vivo', 'actual');
     live.typed.textContent = raw;
     live = null;
   }
@@ -939,9 +954,10 @@ document.addEventListener('click', (ev) => {
     return;
   }
 
-  // La marca de salud muestra su nota al enfocarse: en pantallas táctiles no
-  // hay hover, y si el toque navegara al proyecto la nota nunca se vería.
-  if (t.closest('.salud')) return;
+  // Las marcas (★ destacado, ✚ salud) muestran su nota al enfocarse: en
+  // pantallas táctiles no hay hover, y si el toque navegara al proyecto la
+  // nota nunca se vería.
+  if (t.closest('.marca')) return;
 
   const panel = t.closest<HTMLElement>('.panel[data-go]');
   if (panel && !getSelection()?.toString()) {
@@ -968,7 +984,7 @@ function escribirComando(cmd: string) {
   if (!live) return;
   live.node.querySelector('.caret')?.remove();
   live.node.querySelector('.tap-hint')?.remove();
-  live.node.classList.remove('vivo');
+  live.node.classList.remove('vivo', 'actual');
   live.typed.textContent = cmd;
   live = null;
   recordar(cmd);

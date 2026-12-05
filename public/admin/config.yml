@@ -100,7 +100,7 @@ collections:
           required: false,
         }
       # Área a la que sirve el proyecto. «salud» le pone la marca brillante y
-      # lo manda al principio de la lista.
+      # lo manda antes que el resto (después de los destacados).
       - {
           name: area,
           label: Área,
@@ -289,7 +289,7 @@ collections:
           required: false,
         }
       # Área a la que sirve el proyecto. «salud» le pone la marca brillante y
-      # lo manda al principio de la lista.
+      # lo manda antes que el resto (después de los destacados).
       - {
           name: area,
           label: Área,

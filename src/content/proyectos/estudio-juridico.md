@@ -3,7 +3,7 @@ titulo: Sitio corporativo y CMS autogestionable para un estudio jurídico
 desc: Plataforma full-stack que el personal no técnico administra sin tocar código.
 estado: produccion
 fecha: 2025-01
-destacado: true
+destacado: false
 demo: https://hartfirmadeabogados.com/
 st:
   - PHP

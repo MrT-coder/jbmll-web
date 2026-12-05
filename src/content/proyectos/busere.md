@@ -4,7 +4,7 @@ desc: Psicólogos crean sus propias pruebas, las aplican por enlace a evaluados 
 estado: construyendo
 contexto: personal
 fecha: 2026-04
-destacado: false
+destacado: true
 st:
   - Java
   - Spring Boot
