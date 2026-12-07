@@ -21,7 +21,7 @@ import sys
 ORIGEN = os.path.expanduser(
     r'~\AppData\Local\Microsoft\Windows\Fonts\FiraCodeNerdFont-%s.ttf'
 )
-DESTINO = 'public/fonts/jb-%s.woff2'
+DESTINO = 'src/assets/fonts/jb-%s.woff2'
 PESOS = [('Regular', 'Regular'), ('Bold', 'Bold')]
 
 
