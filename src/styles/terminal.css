@@ -671,14 +671,27 @@ span.chip {
 .stack-heat {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(18ch, 1fr));
+  /* Todas las filas miden lo que la más alta: un nombre que se envuelve a dos
+     líneas («GitHub Actions») ya no deja su fila más alta que el resto. */
+  grid-auto-rows: 1fr;
   gap: var(--space-3);
   margin: var(--space-4) 0 0;
   padding: 0;
   list-style: none;
 }
 
-.stack-celda {
+/* El <li> se estira con la fila; la celda tiene que llenarlo para que todas
+   las cajas se vean del mismo tamaño. */
+.stack-heat > li {
   display: flex;
+}
+
+.stack-celda {
+  flex: 1;
+  display: flex;
+  /* Si el nombre y el número no entran en una línea, el número baja a la
+     siguiente en vez de partir el nombre por la mitad («Testcontain/ers»). */
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-3);
@@ -706,7 +719,10 @@ div.stack-celda {
  * esconder el dato. La celda crece una línea; la cuadrícula iguala el alto de
  * su fila, así que el efecto es el mismo para toda la fila y nunca desborda. */
 .stack-nombre {
-  overflow-wrap: anywhere;
+  /* break-word solo parte una palabra que no entra ni sola en la celda; un
+     nombre que sí entra nunca se corta a la mitad. */
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 /* El número queda pegado al borde derecho de su celda y nunca se envuelve: es

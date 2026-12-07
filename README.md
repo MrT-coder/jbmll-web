@@ -33,7 +33,7 @@ como HTML desde el CDN: **en una visita no se ejecuta código en ningún
 servidor**.
 
 ```
-public/fonts/           Fira Code recortada, servida como archivo
+src/assets/fonts/       Fira Code recortada; Vite la sirve con hash en el nombre
 src/data/banner.txt     el banner JBMLL, 6 × 43
 src/styles/tokens.css   paleta y tipografía
 src/styles/terminal.css estilos de lo que no recibe alcance de componente

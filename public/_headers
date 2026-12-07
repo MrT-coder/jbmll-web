@@ -60,9 +60,6 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
-/fonts/*
-  Cache-Control: public, max-age=31536000, immutable
-
 # El CV en PDF se regenera con cada despliegue (src/pages/cv/[archivo].pdf.ts).
 # Una hora y no un año: el dueño lo actualiza cambiando el contenido y el
 # archivo conserva el mismo nombre.

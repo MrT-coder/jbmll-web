@@ -304,12 +304,22 @@ check(
 console.log('\nTipografía');
 // Área de Uso Privado: sin la fuente empaquetada es un cuadrado vacío.
 check('cerebro U+EE9C presente', html.includes(''));
-check('fuente Regular servida', existsSync(join(DIST, 'fonts/jb-Regular.woff2')));
-check('fuente Bold servida', existsSync(join(DIST, 'fonts/jb-Bold.woff2')));
-check('preload de la fuente', /rel="preload"[^>]*jb-Regular\.woff2/.test(html));
+// Las fuentes se sirven desde /_astro/ con el hash del contenido en el nombre.
+// Con un nombre fijo y caché `immutable`, un navegador que ya la tenía nunca
+// veía los glifos agregados después: los iconos del stack quedaban vacíos.
+const fuentesServidas = readdirSync(join(DIST, '_astro')).filter((f) => /^jb-(Regular|Bold)\.[\w-]+\.woff2$/.test(f));
+check('fuente Regular servida con hash', fuentesServidas.some((f) => f.startsWith('jb-Regular.')));
+check('fuente Bold servida con hash', fuentesServidas.some((f) => f.startsWith('jb-Bold.')));
+check(
+  'ninguna fuente con nombre fijo',
+  !existsSync(join(DIST, 'fonts')) || !readdirSync(join(DIST, 'fonts')).some((f) => f.endsWith('.woff2')),
+  'una fuente sin hash queda cacheada para siempre con glifos viejos',
+);
+const preloadFuente = html.match(/<link[^>]*rel="preload"[^>]*href="\/_astro\/(jb-Regular\.[\w-]+\.woff2)"[^>]*>/);
+check('preload de la fuente', Boolean(preloadFuente) && fuentesServidas.includes(preloadFuente[1]));
 check(
   'preload con crossorigin',
-  /rel="preload"[^>]*jb-Regular\.woff2[^>]*crossorigin/.test(html),
+  Boolean(preloadFuente) && preloadFuente[0].includes('crossorigin'),
   'sin crossorigin el navegador descarta la precarga y descarga dos veces',
 );
 
@@ -3720,9 +3730,7 @@ const kb = (n) => (n / 1024).toFixed(1) + ' KB';
 const htmlSize = Buffer.byteLength(html);
 console.log('  html  ' + kb(htmlSize));
 console.log('  css   ' + kb(Buffer.byteLength(css)));
-const pesoFuentes = readdirSync(join(DIST, 'fonts'))
-  .filter((f) => f.endsWith('.woff2'))
-  .reduce((n, f) => n + statSync(join(DIST, 'fonts', f)).size, 0);
+const pesoFuentes = fuentesServidas.reduce((n, f) => n + statSync(join(DIST, '_astro', f)).size, 0);
 console.log('  fuentes ' + kb(pesoFuentes));
 check('las fuentes por debajo de 80 KB', pesoFuentes < 80 * 1024, kb(pesoFuentes));
 check('html por debajo de 50 KB', htmlSize < 50 * 1024, kb(htmlSize));

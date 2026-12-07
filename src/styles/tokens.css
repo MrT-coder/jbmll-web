@@ -1,16 +1,20 @@
 /* FiraCode Nerd Font Mono, recortada. Licencia en public/fonts/LICENSE.md.
+   Vive en src/assets y no en public/: así Vite la sirve con el hash de su
+   contenido en el nombre. Con un nombre fijo y caché `immutable` de un año, un
+   navegador que la bajó antes de regenerarla se quedaba con la versión vieja,
+   sin los iconos nuevos: celdas del stack vacías en el teléfono.
    `block` y no `swap`: el banner usa caracteres que ninguna fuente de sistema
    tiene, y con `swap` el primer cuadro sería una pared de cuadros vacíos. */
 @font-face {
   font-family: 'JBMono';
-  src: url('/fonts/jb-Regular.woff2') format('woff2');
+  src: url('../assets/fonts/jb-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: block;
 }
 @font-face {
   font-family: 'JBMono';
-  src: url('/fonts/jb-Bold.woff2') format('woff2');
+  src: url('../assets/fonts/jb-Bold.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: block;
