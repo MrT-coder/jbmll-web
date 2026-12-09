@@ -15,6 +15,7 @@ const TEXTOS: Record<
     noExiste: (seccion: string) => string;
     externo: string;
     salud: { nombre: string; tip: string };
+    saludPublicacion: string;
     destacado: { nombre: string; tip: string };
   }
 > = {
@@ -28,6 +29,7 @@ const TEXTOS: Record<
       nombre: 'Proyecto de salud',
       tip: 'Enfocado en salud: tecnología al servicio del bienestar de las personas.',
     },
+    saludPublicacion: 'Publicación de salud',
     destacado: {
       nombre: 'Proyecto destacado',
       tip: 'Destacado: uno de los proyectos que mejor muestran mi trabajo.',
@@ -43,6 +45,7 @@ const TEXTOS: Record<
       nombre: 'Health project',
       tip: 'Health-focused: technology in service of people’s wellbeing.',
     },
+    saludPublicacion: 'Health publication',
     destacado: {
       nombre: 'Featured project',
       tip: 'Featured: one of the projects that best show my work.',
@@ -137,11 +140,15 @@ const GLIFOS = { destacado: '★', salud: '✚' } as const;
  * La usan la lista (esquina del panel) y la página de detalle, para que las
  * dos digan exactamente lo mismo. Sin marcas devuelve ''.
  */
-export function marcasDe(p: { destacado?: boolean; salud?: boolean }, lang: Idioma = 'es'): string {
+export function marcasDe(
+  p: { destacado?: boolean; salud?: boolean; publicacion?: boolean },
+  lang: Idioma = 'es',
+): string {
   const tipos = (['destacado', 'salud'] as const).filter((t) => p[t]);
   if (tipos.length === 0) return '';
   const marcas = tipos.map((t) => {
-    const { nombre, tip } = TEXTOS[lang][t];
+    const { tip } = TEXTOS[lang][t];
+    const nombre = t === 'salud' && p.publicacion ? TEXTOS[lang].saludPublicacion : TEXTOS[lang][t].nombre;
     return `<span class="marca marca-${t}" tabindex="0" role="img" aria-label="${esc(`${nombre}. ${tip}`)}" data-tip="${esc(tip)}"><span class="marca-ico" aria-hidden="true">${GLIFOS[t]}</span></span>`;
   });
   return `<span class="marcas">${marcas.join('')}</span>`;

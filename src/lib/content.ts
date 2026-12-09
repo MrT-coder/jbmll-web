@@ -237,7 +237,7 @@ export const SECCIONES: { slug: string; desc: string; tipo: TipoDeSeccion; titul
   { slug: 'proyectos', desc: 'lo que he construido', tipo: 'coleccion', titulo: 'Proyectos — JBMLL' },
   {
     slug: 'publicaciones',
-    desc: 'producción académica, con DOI',
+    desc: 'artículos y preprints, cada uno con su DOI',
     tipo: 'coleccion',
     titulo: 'Publicaciones — JBMLL',
   },
@@ -253,9 +253,9 @@ const TEXTOS_SECCION: Record<Idioma, Record<string, { desc: string; titulo: stri
     'sobre-mi': { desc: 'quién soy y con qué trabajo', titulo: 'Sobre mí — JBMLL', lead: '' },
     proyectos: { desc: 'lo que he construido', titulo: 'Proyectos — JBMLL', lead: 'Lo que he construido.' },
     publicaciones: {
-      desc: 'producción académica, con DOI',
+      desc: 'artículos y preprints, cada uno con su DOI',
       titulo: 'Publicaciones — JBMLL',
-      lead: 'Producción académica, con DOI.',
+      lead: 'Artículos y preprints, cada uno con su DOI.',
     },
     contacto: { desc: 'dónde encontrarme', titulo: 'Contacto — JBMLL', lead: 'Dónde encontrarme.' },
   },
@@ -263,9 +263,9 @@ const TEXTOS_SECCION: Record<Idioma, Record<string, { desc: string; titulo: stri
     'sobre-mi': { desc: 'who I am and what I work with', titulo: 'About — JBMLL', lead: '' },
     proyectos: { desc: 'what I have built', titulo: 'Projects — JBMLL', lead: 'What I have built.' },
     publicaciones: {
-      desc: 'academic output, with DOI',
+      desc: 'papers and preprints, each with its DOI',
       titulo: 'Publications — JBMLL',
-      lead: 'Academic output, with DOI.',
+      lead: 'Papers and preprints, each with its DOI.',
     },
     contacto: { desc: 'where to find me', titulo: 'Contact — JBMLL', lead: 'Where to find me.' },
   },
@@ -436,7 +436,16 @@ function filaDeProyecto(p: Proyecto, conPagina: Set<string>, lang: Idioma): Fila
   };
 }
 
-function filaDePublicacion(pub: Publicacion, lang: Idioma): Fila {
+/**
+ * Una publicación no declara área: es de salud si el proyecto que la originó
+ * (`proyecto:`) lo es. Así el dato vive en un solo lugar y no puede
+ * contradecirse entre la ficha del proyecto y la del artículo.
+ */
+export function esPublicacionDeSalud(pub: Publicacion, proyectos: Proyecto[]): boolean {
+  return proyectos.some((p) => p.id === pub.data.proyecto && p.data.area === 'salud');
+}
+
+function filaDePublicacion(pub: Publicacion, lang: Idioma, proyectos: Proyecto[]): Fila {
   // Sin cuerpo propio no hay página: solo la fila y el enlace al editor. Una
   // página que repite el título para mandarte a otro sitio compite consigo
   // misma en los buscadores.
@@ -451,6 +460,8 @@ function filaDePublicacion(pub: Publicacion, lang: Idioma): Fila {
     externo: doi ? { href: doi, etiqueta: pub.data.doi ? 'DOI' : lang === 'en' ? 'link' : 'enlace' } : undefined,
     st: [],
     kw: [...pub.data.kw],
+    salud: esPublicacionDeSalud(pub, proyectos) || undefined,
+    publicacion: true,
     meta: `${pub.data.anio} · ${pub.data.autores.join('; ')}`,
   };
 }
@@ -467,7 +478,7 @@ export async function getIndice(lang: Idioma = 'es'): Promise<Indice> {
   const entradas: Record<string, Fila[]> = {
     'sobre-mi': [],
     proyectos: ordenDeLista(proyectos).map((p) => filaDeProyecto(p, conPagina, lang)),
-    publicaciones: publicaciones.map((p) => filaDePublicacion(p, lang)),
+    publicaciones: publicaciones.map((p) => filaDePublicacion(p, lang, proyectos)),
     contacto: [],
   };
 
