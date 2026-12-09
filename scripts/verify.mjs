@@ -1483,6 +1483,39 @@ if (proyectosEnLista.length >= 2) {
     malEnDetalle.length === 0,
     malEnDetalle.join(', '),
   );
+
+  // Una publicación no declara área: hereda la de su proyecto (`proyecto:`).
+  // Así el dato vive en un solo lugar y no puede contradecirse.
+  const saludPorId = new Set(proyectosSrc.filter(esSaludFuente).map((p) => p.id));
+  const esPublicacionDeSalud = (pub) => saludPorId.has(pub.data.proyecto);
+  const listaPub = leer('publicaciones.html');
+  const panelesPub = [...listaPub.matchAll(/<article class="panel([^"]*)"[^>]*>([\s\S]*?)<\/article>/g)].map((m) => ({
+    clase: m[1].trim(),
+    html: m[2],
+  }));
+  const malPubEnLista = publicacionesSrc
+    .map((pub, i) => ({ pub, panel: panelesPub[i] }))
+    .filter(({ pub, panel }) => {
+      if (!panel) return true;
+      const salud = esPublicacionDeSalud(pub);
+      return panel.clase !== (salud ? 'panel-salud' : '') || marcaCompleta('salud').test(panel.html) !== salud;
+    })
+    .map(({ pub }) => pub.id);
+  check(
+    'en la lista de publicaciones, las de un proyecto de salud llevan el borde verde y la ✚, y solo ellas',
+    panelesPub.length === publicacionesSrc.length && malPubEnLista.length === 0,
+    malPubEnLista.join(', '),
+  );
+
+  const malPubEnDetalle = publicacionesSrc
+    .filter((pub) => existsSync(join(DIST, 'publicaciones', `${pub.id}.html`)))
+    .filter((pub) => marcaCompleta('salud').test(leer(`publicaciones/${pub.id}.html`)) !== esPublicacionDeSalud(pub))
+    .map((pub) => pub.id);
+  check(
+    'la página de cada publicación de un proyecto de salud muestra la ✚, y solo esas',
+    malPubEnDetalle.length === 0,
+    malPubEnDetalle.join(', '),
+  );
 }
 
 // Hecho con Gentle AI: la línea del cierre aparece en las páginas de los

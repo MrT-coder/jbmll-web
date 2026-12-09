@@ -56,6 +56,9 @@ export interface Fila {
   salud?: boolean;
   /** Proyecto destacado: borde dorado y ★ en la esquina; va primero. */
   destacado?: boolean;
+  /** La fila es una publicación: la marca de salud se nombra «Publicación
+   * de salud» y no «Proyecto de salud». */
+  publicacion?: boolean;
   /** Línea corta bajo el título: fechas, editorial. El estado y el contexto
    * de un proyecto se renderizan aparte (ver arriba), no como texto plano
    * mezclado en esta cadena — así el estado puede colorearse por su cuenta. */

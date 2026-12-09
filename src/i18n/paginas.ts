@@ -95,7 +95,7 @@ export const TEXTOS_PAGINAS: Record<Idioma, TextosPaginas> = {
       hechoCon: 'hecho con',
     },
     publicaciones: {
-      descripcion: 'Producción académica revisada por pares, con su DOI y el enlace al editor.',
+      descripcion: 'Artículos revisados por pares y preprints, cada uno con su DOI.',
       volver: 'volver a publicaciones',
       abrirDoi: 'abrir el DOI',
       abrirOriginal: 'abrir el original',
@@ -155,7 +155,7 @@ export const TEXTOS_PAGINAS: Record<Idioma, TextosPaginas> = {
       hechoCon: 'built with',
     },
     publicaciones: {
-      descripcion: 'Peer-reviewed academic output, with its DOI and a link to the publisher.',
+      descripcion: 'Peer-reviewed papers and preprints, each with its DOI.',
       volver: 'back to publications',
       abrirDoi: 'open the DOI',
       abrirOriginal: 'open the original',
