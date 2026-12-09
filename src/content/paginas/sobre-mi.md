@@ -13,3 +13,8 @@ principio.
 
 También entrego productos completos de punta a punta — arquitectura, integración
 continua y despliegue — cuando el trabajo lo pide.
+
+Contribuyo a **OpenMRS**, el sistema de historia clínica de código abierto:
+reporto bugs de FHIR que encuentro al integrarlo, como los que salieron de
+[lab-orders-fhir](/proyectos/lab-orders-fhir), y verifico con pruebas los
+reportes de otros en el foro de la comunidad.

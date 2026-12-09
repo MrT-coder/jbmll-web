@@ -330,3 +330,39 @@
 .prose.intro > * + * {
   margin-top: 1em;
 }
+
+/* ── Tablas del cuerpo ────────────────────────────────────────────────────
+   Una tabla de resultados es una salida de terminal más: sin fondo de
+   cebra, solo la línea bajo el encabezado y entre filas. display: block con
+   overflow deja que una tabla ancha se desplace en el celular sin romper la
+   medida de la columna; el Markdown no permite envolverla en otro elemento. */
+.prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  line-height: var(--lh);
+}
+
+.prose th,
+.prose td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose th {
+  border-bottom-color: var(--line2);
+  color: var(--fg);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.prose th[align='right'],
+.prose td[align='right'] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
