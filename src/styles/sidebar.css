@@ -90,9 +90,16 @@
   border-bottom: 1px solid var(--line);
 }
 
+/* min-height: 0 deja que la lista se encoja para que el selector de idioma
+ * quede siempre al pie; sin overflow propio, lo que no cabía se desbordaba y
+ * quedaba debajo de EN y CV. Con su propio scroll, la lista se recorre sola y
+ * el pie no tapa nada. */
 .sidebar-abiertos {
   flex: 1 1 auto;
   min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
 }
 
 .sidebar-subt {
