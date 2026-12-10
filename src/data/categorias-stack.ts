@@ -9,7 +9,7 @@
 // El orden de las claves es el orden en que salen en el CV.
 
 export const CATEGORIAS_STACK: Record<string, string[]> = {
-  lenguajes: ['Java', 'JavaScript', 'TypeScript', 'PHP', 'Python', 'SQL'],
+  lenguajes: ['Java', 'JavaScript', 'TypeScript', 'PHP', 'Python', 'C++', 'SQL'],
   backend: [
     'Spring Boot',
     'Spring AI',
