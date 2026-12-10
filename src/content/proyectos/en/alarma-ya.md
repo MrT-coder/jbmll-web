@@ -27,9 +27,13 @@ I built a panic button that my family uses at home today: one tap on the phone p
 
 The code is public at [github.com/MrT-coder/alarma-ya](https://github.com/MrT-coder/alarma-ya).
 
+![alarma-ya flow: the phone or the web page sends an MQTT "ON" message to the ESP32 on the wall, which switches a relay and sounds a 130 dB siren](/media/alarma-ya-idea.webp "The whole idea: one tap, one message, the siren.")
+
 ## A broker instead of a backend
 
 I wrote no server of my own. The web page, an Android shortcut and the ESP32 share a single topic on HiveMQ Cloud, and the broker is the only thing that authenticates. Adding a new way to trigger the alarm means adding a client, not deploying code.
+
+![alarma-ya architecture: the web panel over wss on port 8884 and the phone shortcut over ssl on port 8883 publish ON and OFF with a publish-only credential to the alarma-ya/comando topic on HiveMQ Cloud; the ESP32 subscribes over ssl on port 8883 with a subscribe-only credential, validates the certificate, syncs its clock over NTP, shuts the siren off by itself after two minutes and switches the relay that powers the 130 dB siren](/media/alarma-ya-arquitectura.webp "Publishers, broker and subscriber: each side with its own credential.")
 
 ## Two credentials with opposite permissions
 

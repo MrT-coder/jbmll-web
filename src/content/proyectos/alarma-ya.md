@@ -27,9 +27,13 @@ Construí un botón de pánico que hoy usa mi familia en casa: un toque en el te
 
 El código es público en [github.com/MrT-coder/alarma-ya](https://github.com/MrT-coder/alarma-ya).
 
+![Flujo de alarma-ya: el teléfono o la página web envía un mensaje MQTT «ON» al ESP32 en la pared, que activa un relé y hace sonar una sirena de 130 dB](/media/alarma-ya-idea.webp "La idea completa: un toque, un mensaje y la sirena.")
+
 ## Un broker en lugar de un backend
 
 No escribí servidor propio. La página web, un atajo de Android y el ESP32 comparten un único tópico en HiveMQ Cloud, y el broker es lo único que autentica. Agregar una forma nueva de activar la alarma es agregar un cliente, no desplegar código.
+
+![Arquitectura de alarma-ya: el panel web por wss en el puerto 8884 y el atajo del teléfono por ssl en el puerto 8883 publican ON y OFF con una credencial de solo publicación en el tópico alarma-ya/comando de HiveMQ Cloud; el ESP32 se suscribe por ssl en el puerto 8883 con una credencial de solo suscripción, valida el certificado, sincroniza el reloj por NTP, apaga la sirena sola a los dos minutos y activa el relé que enciende la sirena de 130 dB](/media/alarma-ya-arquitectura.webp "Publicadores, broker y suscriptor: cada lado con su propia credencial.")
 
 ## Dos credenciales con permisos opuestos
 
