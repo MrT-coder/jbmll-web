@@ -14,7 +14,6 @@ kw:
   - imposición para impresión
   - privacidad en el navegador
   - sitio estático
-repo: https://github.com/MrT-coder/album-papa
 demo: https://album-papa.pages.dev/
 destacado: false
 borrador: false
@@ -22,7 +21,7 @@ borrador: false
 
 Construí un editor web que arma un álbum de figuritas al estilo de un mundial, dedicado a papá: se editan los textos, se suben las fotos y se descargan en PDF el álbum, las hojas de cromos para recortar y un sobre coleccionable para armar.
 
-Puedes probarlo en [album-papa.pages.dev](https://album-papa.pages.dev/). El código es público en [github.com/MrT-coder/album-papa](https://github.com/MrT-coder/album-papa).
+Puedes probarlo en [album-papa.pages.dev](https://album-papa.pages.dev/).
 
 ![El editor con los campos de la portada a la izquierda y la vista previa del álbum a la derecha](/media/album-papa-editor.webp "El editor y la vista previa, que se actualiza al escribir.")
 
