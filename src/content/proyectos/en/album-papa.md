@@ -22,6 +22,8 @@ borrador: false
 
 I built a web editor that assembles a World Cup–style sticker album dedicated to dad: you edit the texts, upload the photos, and download as PDF the album, the sticker sheets to cut out, and a collectible pack to fold.
 
+You can try it at [album-papa.pages.dev](https://album-papa.pages.dev/). The code is public at [github.com/MrT-coder/album-papa](https://github.com/MrT-coder/album-papa).
+
 ![The editor with the cover fields on the left and the album preview on the right](/media/album-papa-editor.webp "The editor and the preview, which updates as you type.")
 
 ## Photos never leave the browser
