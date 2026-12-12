@@ -103,6 +103,7 @@ const proyectosEnLista = [...proyectosSrc].sort((a, b) => grupoFuente(b) - grupo
 const publicacionesSrc = listarColeccionMd('src/content/publicaciones')
   .filter((p) => !p.data.borrador)
   .sort((a, b) => Number(b.data.anio ?? 0) - Number(a.data.anio ?? 0));
+const aportesSrc = listarColeccionMd('src/content/aportes').filter((a) => !a.data.borrador);
 
 // Mismo orden que getExperiencia(): sin fecha de fin primero (sigue vigente),
 // luego por fecha de inicio descendente. Una entrada que solo enlaza a un
@@ -1933,6 +1934,7 @@ const PAGINAS_CON_TITULO_Y_LEAD = [
   ['index.html', indice.inicio],
   ['proyectos.html', (indice.secciones || []).find((s) => s.slug === 'proyectos')],
   ['publicaciones.html', (indice.secciones || []).find((s) => s.slug === 'publicaciones')],
+  ['open-source.html', (indice.secciones || []).find((s) => s.slug === 'open-source')],
   ['sobre-mi.html', (indice.secciones || []).find((s) => s.slug === 'sobre-mi')],
   ['contacto.html', (indice.secciones || []).find((s) => s.slug === 'contacto')],
 ];
@@ -1998,7 +2000,7 @@ for (const archivo of paginasHtml) {
     navFaltanteOMultiple.push(`${relative(DIST, archivo)} (${navs.length})`);
     continue;
   }
-  const hrefs = [...navs[0].matchAll(/<a[^>]*\shref="([^"]+)"/g)].map((m) => m[1]).slice(0, 5);
+  const hrefs = [...navs[0].matchAll(/<a[^>]*\shref="([^"]+)"/g)].map((m) => m[1]);
   if (JSON.stringify(hrefs) !== JSON.stringify(workspacesEsperados(archivo))) {
     navOrdenIncorrecto.push(`${relative(DIST, archivo)}: ${hrefs.join(' ')}`);
   }
@@ -2009,7 +2011,7 @@ check(
   navFaltanteOMultiple.join(', '),
 );
 check(
-  'los 5 workspaces están en el orden y con las rutas correctas',
+  'los workspaces están en el orden y con las rutas correctas',
   navOrdenIncorrecto.length === 0,
   navOrdenIncorrecto.join(' · '),
 );
@@ -2036,6 +2038,7 @@ const CASOS_ACTUAL = [
   ...(primerProyectoArchivo ? [[primerProyectoArchivo, '/proyectos', 'location']] : []),
   ...(primeraPaginaStack ? [[primeraPaginaStack, '/sobre-mi', 'location']] : []),
   ['publicaciones.html', '/publicaciones', 'page'],
+  ['open-source.html', '/open-source', 'page'],
   ['contacto.html', '/contacto', 'page'],
 ];
 if (!primerProyectoArchivo) skip('workspace actual en una página de detalle de proyecto', 'no hay proyectos en este build');
@@ -2075,7 +2078,7 @@ check(
   CASOS_DETALLE.length === 0 ? 'no hay ninguna página de detalle en este build' : detalleMal.join(', '),
 );
 
-const CASOS_SECCION = ['index.html', 'sobre-mi.html', 'proyectos.html', 'publicaciones.html', 'contacto.html'];
+const CASOS_SECCION = ['index.html', 'sobre-mi.html', 'proyectos.html', 'publicaciones.html', 'open-source.html', 'contacto.html'];
 const seccionMal = CASOS_SECCION.filter((a) => {
   const bloque = abiertosDe(a);
   return !/nada abierto/.test(bloque) || /ab-actual/.test(bloque);
@@ -2102,6 +2105,47 @@ check(
   'el subtítulo de publicaciones cuenta lo que hay en el índice',
   navInicio.includes(subPublicacionesEsperado),
   `se esperaba "${subPublicacionesEsperado}"`,
+);
+
+console.log('\nOpen source');
+// Los aportes a proyectos de otros viven en su propia sección, agrupados por
+// área. Todo se deriva de src/content/aportes/*.md, sin nombrar ninguno.
+for (const [archivo, base, idx] of [
+  ['open-source.html', '', 'indice.json'],
+  ['en/open-source.html', '/en', 'en/indice.json'],
+]) {
+  const pagina = existsSync(join(DIST, archivo)) ? leer(archivo) : '';
+  const datos = JSON.parse(leer(idx));
+  check(
+    `${archivo}: el índice y la página traen cada aporte publicado`,
+    pagina !== '' &&
+      (datos.entradas?.['open-source'] ?? []).length === aportesSrc.length &&
+      aportesSrc.every((a) => pagina.includes(`id="${a.id}"`)),
+  );
+  check(
+    `${archivo}: hay un grupo por cada área con aportes, y solo esos`,
+    JSON.stringify([...pagina.matchAll(/data-area="([^"]+)"/g)].map((m) => m[1]).sort()) ===
+      JSON.stringify([...new Set(aportesSrc.map((a) => a.data.area))].sort()),
+  );
+  const sinEnlace = aportesSrc.flatMap((a) =>
+    (a.data.proyectos ?? []).filter((id) => !pagina.includes(`href="${base}/proyectos/${id}"`)),
+  );
+  check(`${archivo}: cada proyecto relacionado enlaza a su ficha`, pagina !== '' && sinEnlace.length === 0, sinEnlace.join(', '));
+}
+const relacionadosRotos = ['src/content/aportes', 'src/content/aportes/en']
+  .flatMap(listarColeccionMd)
+  .filter((a) => !a.data.borrador)
+  .flatMap((a) => (a.data.proyectos ?? []).filter((id) => !proyectosSrc.some((p) => p.id === id)));
+check('los proyectos relacionados de un aporte existen y están publicados', relacionadosRotos.length === 0, relacionadosRotos.join(', '));
+check(
+  'el listado del inicio cuenta los aportes',
+  aportesSrc.length === 0 ||
+    new RegExp(`href="/open-source">open-source/</a></td>\\s*<td class="c">${aportesSrc.length}</td>`).test(html),
+);
+check(
+  '/sobre-mi enlaza a la sección open source y no la repite',
+  /href="\/open-source"/.test(leer('sobre-mi.html').match(/<main[\s\S]*<\/main>/)?.[0] ?? '') &&
+    !/id="open-source"/.test(leer('sobre-mi.html')),
 );
 
 // El header de pestañas es historia: si algo de su marcado sobrevive, es que
@@ -2520,7 +2564,15 @@ const COLECCIONES_CMS = [
   },
   { astro: 'educacion', campos: () => cmsConfig.collections?.find((c) => c.name === 'educacion')?.fields?.map((f) => f.name) },
   {
-    // Colección de archivos: sus dos entradas comparten el mismo conjunto de
+    astro: 'aportes',
+    campos: () =>
+      cmsConfig.collections
+        ?.find((c) => c.name === 'aportes')
+        ?.fields?.map((f) => f.name)
+        .filter((n) => n !== 'body'),
+  },
+  {
+    // Colección de archivos: sus entradas comparten el mismo conjunto de
     // campos de frontmatter. "body" es el contenido Markdown fuera del
     // frontmatter — no es una clave del esquema de Zod — así que se excluye a
     // propósito de la comparación.

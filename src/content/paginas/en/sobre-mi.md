@@ -12,7 +12,4 @@ is written. Quality is not reviewed at the end: it is decided at the start.
 I also deliver complete products end to end — architecture, continuous
 integration and deployment — when the work calls for it.
 
-I contribute to **OpenMRS**, the open-source medical record system: I report the
-FHIR bugs I find while integrating with it, like the ones that came out of
-[lab-orders-fhir](/en/proyectos/lab-orders-fhir), and I check other people's
-reports with tests on the community forum.
+I also contribute to [open-source](/en/open-source) projects, currently in health.
