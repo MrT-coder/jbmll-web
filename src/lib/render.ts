@@ -88,7 +88,7 @@ export function renderSecciones(secciones: Seccion[], lang: Idioma = 'es'): stri
     .map(
       (s) => `<tr class="row-go">
     <td class="n"><a class="go" href="${esc(s.href)}">${esc(s.nombre)}/</a></td>
-    <td class="c">${s.tipo === 'coleccion' ? s.n : '&mdash;'}</td>
+    <td class="c">${s.tipo === 'coleccion' || s.n > 0 ? s.n : '&mdash;'}</td>
     <td class="d">${esc(s.desc)}</td>
   </tr>`,
     )

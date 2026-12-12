@@ -38,6 +38,7 @@ export interface TextosPaginas {
   contacto: { descripcion: (nombre: string) => string };
   proyectos: { descripcion: string; volver: string; hechoCon: string };
   publicaciones: { descripcion: string; volver: string; abrirDoi: string; abrirOriginal: string };
+  openSource: { descripcion: string; relacionados: string };
   stack: {
     descripcion: (tech: string, usos: number) => string;
     volver: string;
@@ -100,6 +101,10 @@ export const TEXTOS_PAGINAS: Record<Idioma, TextosPaginas> = {
       abrirDoi: 'abrir el DOI',
       abrirOriginal: 'abrir el original',
     },
+    openSource: {
+      descripcion: 'Los proyectos de código abierto donde contribuyo, por área, y mis proyectos relacionados.',
+      relacionados: 'mis proyectos relacionados',
+    },
     stack: {
       descripcion: (tech, usos) => `Dónde he usado ${tech}: ${usos} trabajos o proyectos.`,
       volver: '← volver al stack',
@@ -159,6 +164,10 @@ export const TEXTOS_PAGINAS: Record<Idioma, TextosPaginas> = {
       volver: 'back to publications',
       abrirDoi: 'open the DOI',
       abrirOriginal: 'open the original',
+    },
+    openSource: {
+      descripcion: 'The open-source projects I contribute to, by area, and my related projects.',
+      relacionados: 'my related projects',
     },
     stack: {
       descripcion: (tech, usos) => `Where I have used ${tech}: ${usos} jobs or projects.`,
