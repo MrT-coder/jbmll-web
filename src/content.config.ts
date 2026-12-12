@@ -129,6 +129,27 @@ const publicaciones = defineCollection({
   }),
 });
 
+// Los aportes a proyectos de código abierto de otros: una entrada por proyecto
+// (OpenMRS…). Qué aporté va en el cuerpo; lo propio que se relaciona se enlaza
+// por id en `proyectos`, sin volver a describirlo.
+const aportes = defineCollection({
+  loader: base('aportes'),
+  schema: z.object({
+    titulo: z.string(),
+    desc: z.string(),
+    // Agrupa la sección. Es obligatoria: un aporte sin área no tendría grupo.
+    // Para sumar otra: este enum, AREAS y ETIQUETAS_AREA en src/lib/content.ts,
+    // y las opciones en public/admin/config.yml.
+    area: z.enum(['salud']),
+    rol: opcional(z.string()),
+    // El sitio del proyecto.
+    url: z.url(),
+    // Los ids de mis proyectos relacionados (colección de proyectos).
+    proyectos: z.array(z.string()).default([]),
+    borrador: z.boolean().default(false),
+  }),
+});
+
 // Un archivo que sube el CMS (PDF o imagen): lo abre el visor flotante. Es el
 // mismo candado que usa `foto` en `perfil`: `/media/` es el único
 // `public_folder` del CMS, así que una ruta pegada a mano no pasa el esquema. La
@@ -152,7 +173,7 @@ const educacion = defineCollection({
   }),
 });
 
-// Las páginas: sobre-mí y contacto. Su prosa se escribe en Markdown y sus
+// Las páginas: sobre-mí, open source y contacto. Su prosa se escribe en Markdown y sus
 // bloques de datos los arma el sitio. Separarlos deja escribir libre lo que es
 // libre, sin poder desincronizar lo que se calcula.
 const paginas = defineCollection({
@@ -310,6 +331,7 @@ export const collections = {
   experiencia,
   proyectos,
   publicaciones,
+  aportes,
   educacion,
   certificaciones,
   perfil,

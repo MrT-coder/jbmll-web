@@ -12,6 +12,7 @@ import { TEXTOS_CLIENTE } from '../i18n/cliente';
 export type Experiencia = CollectionEntry<'experiencia'>;
 export type Proyecto = CollectionEntry<'proyectos'>;
 export type Publicacion = CollectionEntry<'publicaciones'>;
+export type Aporte = CollectionEntry<'aportes'>;
 export type Educacion = CollectionEntry<'educacion'>;
 export type Certificacion = CollectionEntry<'certificaciones'>;
 export type Perfil = CollectionEntry<'perfil'>['data'];
@@ -75,6 +76,29 @@ export function ordenDeLista(proyectos: Proyecto[]): Proyecto[] {
 export async function getPublicaciones(lang: Idioma = 'es'): Promise<Publicacion[]> {
   const todo = deIdioma(await getCollection('publicaciones'), lang).filter((e) => !e.data.borrador);
   return todo.sort((a, b) => b.data.anio - a.data.anio);
+}
+
+/** Las áreas de los aportes, en el orden en que se muestran sus grupos. */
+const AREAS: Aporte['data']['area'][] = ['salud'];
+
+const ETIQUETAS_AREA: Record<Idioma, Record<Aporte['data']['area'], string>> = {
+  es: { salud: 'salud' },
+  en: { salud: 'health' },
+};
+
+/** Los aportes a proyectos de otros, en orden alfabético. */
+export async function getAportes(lang: Idioma = 'es'): Promise<Aporte[]> {
+  const todo = deIdioma(await getCollection('aportes'), lang).filter((e) => !e.data.borrador);
+  return todo.sort((a, b) => a.data.titulo.localeCompare(b.data.titulo));
+}
+
+/** Los aportes agrupados por área. Un área sin aportes no genera grupo. */
+export function aportesPorArea(aportes: Aporte[], lang: Idioma = 'es') {
+  return AREAS.map((area) => ({
+    area,
+    etiqueta: ETIQUETAS_AREA[lang][area],
+    aportes: aportes.filter((a) => a.data.area === area),
+  })).filter((g) => g.aportes.length > 0);
 }
 
 export async function getEducacion(lang: Idioma = 'es'): Promise<Educacion[]> {
@@ -241,6 +265,14 @@ export const SECCIONES: { slug: string; desc: string; tipo: TipoDeSeccion; titul
     tipo: 'coleccion',
     titulo: 'Publicaciones — JBMLL',
   },
+  // «pagina» y no «coleccion»: trae prosa y el cuerpo de cada aporte, que solo
+  // el servidor sabe armar. Igual cuenta sus entradas (ver getIndice()).
+  {
+    slug: 'open-source',
+    desc: 'proyectos abiertos donde contribuyo',
+    tipo: 'pagina',
+    titulo: 'Open source — JBMLL',
+  },
   { slug: 'contacto', desc: 'dónde encontrarme', tipo: 'pagina', titulo: 'Contacto — JBMLL' },
 ];
 
@@ -257,6 +289,11 @@ const TEXTOS_SECCION: Record<Idioma, Record<string, { desc: string; titulo: stri
       titulo: 'Publicaciones — JBMLL',
       lead: 'Artículos y preprints, cada uno con su DOI.',
     },
+    'open-source': {
+      desc: 'proyectos abiertos donde contribuyo',
+      titulo: 'Open source — JBMLL',
+      lead: 'Proyectos abiertos donde contribuyo.',
+    },
     contacto: { desc: 'dónde encontrarme', titulo: 'Contacto — JBMLL', lead: 'Dónde encontrarme.' },
   },
   en: {
@@ -266,6 +303,11 @@ const TEXTOS_SECCION: Record<Idioma, Record<string, { desc: string; titulo: stri
       desc: 'papers and preprints, each with its DOI',
       titulo: 'Publications — JBMLL',
       lead: 'Papers and preprints, each with its DOI.',
+    },
+    'open-source': {
+      desc: 'open projects I contribute to',
+      titulo: 'Open source — JBMLL',
+      lead: 'Open projects I contribute to.',
     },
     contacto: { desc: 'where to find me', titulo: 'Contact — JBMLL', lead: 'Where to find me.' },
   },
@@ -368,6 +410,10 @@ export function subtituloDeWorkspace(slug: string, indice: Indice, lang: Idioma 
       const n = indice.entradas.publicaciones?.length ?? 0;
       return `${n} ${en ? (n === 1 ? 'publication' : 'publications') : n === 1 ? 'publicación' : 'publicaciones'}`;
     }
+    case 'open-source': {
+      const n = indice.entradas['open-source']?.length ?? 0;
+      return `${n} ${en ? (n === 1 ? 'project' : 'projects') : n === 1 ? 'proyecto' : 'proyectos'}`;
+    }
     case 'contacto':
       return en ? 'email · github' : 'correo · github';
     default:
@@ -466,10 +512,25 @@ function filaDePublicacion(pub: Publicacion, lang: Idioma, proyectos: Proyecto[]
   };
 }
 
+function filaDeAporte(a: Aporte, lang: Idioma): Fila {
+  return {
+    slug: a.id,
+    titulo: a.data.titulo,
+    desc: a.data.desc,
+    // Sin página propia: su lugar es el bloque dentro de la sección.
+    href: `${rutaLocal(lang, '/open-source')}#${a.id}`,
+    st: [],
+    kw: [],
+    salud: a.data.area === 'salud' || undefined,
+    meta: a.data.rol,
+  };
+}
+
 export async function getIndice(lang: Idioma = 'es'): Promise<Indice> {
-  const [proyectos, publicaciones, stack, conPagina, perfil] = await Promise.all([
+  const [proyectos, publicaciones, aportes, stack, conPagina, perfil] = await Promise.all([
     getProyectos(lang),
     getPublicaciones(lang),
+    getAportes(lang),
     getStack(lang),
     getTechsConPagina(lang),
     getPerfil(lang),
@@ -479,6 +540,7 @@ export async function getIndice(lang: Idioma = 'es'): Promise<Indice> {
     'sobre-mi': [],
     proyectos: ordenDeLista(proyectos).map((p) => filaDeProyecto(p, conPagina, lang)),
     publicaciones: publicaciones.map((p) => filaDePublicacion(p, lang, proyectos)),
+    'open-source': aportes.map((a) => filaDeAporte(a, lang)),
     contacto: [],
   };
 

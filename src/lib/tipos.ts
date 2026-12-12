@@ -13,7 +13,7 @@ export interface Seccion {
   slug: string;
   desc: string;
   tipo: TipoDeSeccion;
-  /** Cuántas entradas tiene. Las páginas no cuentan nada. */
+  /** Cuántas entradas tiene. Una página sin entradas vale 0 y se pinta «—». */
   n: number;
   /** El <title> de su página. */
   titulo: string;

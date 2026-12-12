@@ -170,6 +170,33 @@ collections:
       # —solo su fila con el DOI—, y eso lo comprueba el verificador.
       - { name: body, label: Contenido, widget: markdown, required: false }
 
+  - name: aportes
+    label: Open source
+    label_singular: Aporte
+    folder: src/content/aportes
+    create: true
+    delete: true
+    extension: md
+    format: yaml-frontmatter
+    slug: '{{fields._slug}}'
+    fields:
+      - { name: titulo, label: Proyecto, widget: string }
+      - { name: desc, label: Descripción, widget: text }
+      # Agrupa la sección. Las mismas opciones que el enum de content.config.ts.
+      - { name: area, label: Área, widget: select, options: [salud] }
+      - { name: rol, label: Rol, widget: string, required: false }
+      - { name: url, label: Sitio del proyecto, widget: string, type: url }
+      - {
+          name: proyectos,
+          label: Mis proyectos relacionados,
+          widget: list,
+          required: false,
+          default: [],
+          hint: 'El nombre del archivo de cada proyecto, por ejemplo lab-orders-fhir',
+        }
+      - { name: borrador, label: Borrador, widget: boolean, default: false }
+      - { name: body, label: Qué aporté, widget: markdown, required: false }
+
   - name: educacion
     label: Educación
     label_singular: Educación
@@ -359,6 +386,33 @@ collections:
       # —solo su fila con el DOI—, y eso lo comprueba el verificador.
       - { name: body, label: Contenido, widget: markdown, required: false }
 
+  - name: aportes_en
+    label: Open source (inglés)
+    label_singular: Aporte (en)
+    folder: src/content/aportes/en
+    create: true
+    delete: true
+    extension: md
+    format: yaml-frontmatter
+    slug: '{{fields._slug}}'
+    fields:
+      - { name: titulo, label: Proyecto, widget: string }
+      - { name: desc, label: Descripción, widget: text }
+      # Agrupa la sección. Las mismas opciones que el enum de content.config.ts.
+      - { name: area, label: Área, widget: select, options: [salud] }
+      - { name: rol, label: Rol, widget: string, required: false }
+      - { name: url, label: Sitio del proyecto, widget: string, type: url }
+      - {
+          name: proyectos,
+          label: Mis proyectos relacionados,
+          widget: list,
+          required: false,
+          default: [],
+          hint: 'El nombre del archivo de cada proyecto, por ejemplo lab-orders-fhir',
+        }
+      - { name: borrador, label: Borrador, widget: boolean, default: false }
+      - { name: body, label: Qué aporté, widget: markdown, required: false }
+
   - name: educacion_en
     label: Education (inglés)
     label_singular: Educación (en)
@@ -396,7 +450,7 @@ collections:
           accept: '.pdf,.png,.jpg,.jpeg,.webp,.avif',
         }
 
-  # --- Páginas: colección de archivos, sin creación (son exactamente dos) --
+  # --- Páginas: colección de archivos, sin creación (son exactamente tres) --
   # Sveltia no tiene una opción `create` para colecciones de archivos: la
   # lista de archivos ya es fija por diseño (cada entrada declara su propio
   # `file`), así que no hay nada que deshabilitar aparte.
@@ -421,6 +475,13 @@ collections:
           - { name: titulo, label: Título, widget: string }
           - { name: desc, label: Descripción, widget: text }
           - { name: body, label: Contenido, widget: markdown }
+      - name: open-source
+        label: Open source
+        file: src/content/paginas/open-source.md
+        fields:
+          - { name: titulo, label: Título, widget: string }
+          - { name: desc, label: Descripción, widget: text }
+          - { name: body, label: Contenido, widget: markdown }
 
   - name: paginas_en
     label: Páginas (inglés)
@@ -436,6 +497,13 @@ collections:
       - name: contacto
         label: Contacto (inglés)
         file: src/content/paginas/en/contacto.md
+        fields:
+          - { name: titulo, label: Título, widget: string }
+          - { name: desc, label: Descripción, widget: text }
+          - { name: body, label: Contenido, widget: markdown }
+      - name: open-source
+        label: Open source (inglés)
+        file: src/content/paginas/en/open-source.md
         fields:
           - { name: titulo, label: Título, widget: string }
           - { name: desc, label: Descripción, widget: text }
