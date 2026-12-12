@@ -1,0 +1,116 @@
+---
+import Base from '../layouts/Base.astro';
+import Terminal from '../components/Terminal.astro';
+import { render } from 'astro:content';
+import { aportesPorArea, getAportes, getPagina, getProyectos, seccionDe, type Idioma } from '../lib/content';
+import { marcaExterna, marcasDe, propsExterno } from '../lib/render';
+import { rutaLocal } from '../i18n/rutas';
+import { TEXTOS_PAGINAS } from '../i18n/paginas';
+
+interface Props {
+  lang: Idioma;
+}
+const { lang } = Astro.props;
+const T = TEXTOS_PAGINAS[lang].openSource;
+
+const [pagina, aportes, proyectos] = await Promise.all([
+  getPagina('open-source', lang),
+  getAportes(lang),
+  getProyectos(lang),
+]);
+const proyectoPorId = new Map(proyectos.map((p) => [p.id, p]));
+const Prosa = pagina ? (await render(pagina)).Content : null;
+const cuerpos = new Map(
+  await Promise.all(aportes.map(async (a) => [a.id, (await render(a)).Content] as const)),
+);
+const { titulo, lead } = await seccionDe('open-source', lang);
+---
+
+<Base title={titulo} description={T.descripcion}>
+  <Terminal lang={lang} seccion="open-source" lead={lead} salida="">
+    {Prosa && <div class="prose intro"><Prosa /></div>}
+    {
+      aportesPorArea(aportes, lang).map((grupo) => (
+        <section class="grupo" data-area={grupo.area}>
+          <h2 class="grupo-t">{grupo.etiqueta}</h2>
+          <div class="panels">
+            {grupo.aportes.map((a) => {
+              const Cuerpo = cuerpos.get(a.id);
+              const salud = a.data.area === 'salud';
+              const relacionados = a.data.proyectos.flatMap((id) => proyectoPorId.get(id) ?? []);
+              return (
+                <article class:list={['panel', salud && 'panel-salud']} id={a.id}>
+                  <h3 class="panel-t">
+                    <a class="go" href={a.data.url} {...propsExterno(a.data.url)}>
+                      {a.data.titulo}
+                      <Fragment set:html={marcaExterna(lang)} />
+                    </a>
+                  </h3>
+                  <Fragment set:html={marcasDe({ salud }, lang)} />
+                  {a.data.rol && <p class="panel-m">{a.data.rol}</p>}
+                  <p class="panel-d">{a.data.desc}</p>
+                  {Cuerpo && (
+                    <div class="prose intro">
+                      <Cuerpo />
+                    </div>
+                  )}
+                  {relacionados.length > 0 && (
+                    <div class="relacionados">
+                      <h4 class="relacionados-t">{T.relacionados}</h4>
+                      <ul>
+                        {relacionados.map((p) => (
+                          <li>
+                            <a class="go" href={rutaLocal(lang, `/proyectos/${p.id}`)}>
+                              {p.data.titulo}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      ))
+    }
+  </Terminal>
+</Base>
+
+<style>
+  .grupo {
+    margin: var(--space-7) 0;
+  }
+
+  .grupo-t {
+    margin: 0 0 var(--space-6);
+    font-size: var(--text-base);
+    font-weight: 700;
+    color: var(--green);
+  }
+
+  .grupo-t::before {
+    content: '## ';
+    color: var(--dim);
+  }
+
+  .relacionados {
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+
+  .relacionados-t {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 400;
+    color: var(--dim);
+  }
+
+  .relacionados ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>
